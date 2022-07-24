@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.n0ts.blog.mapper.UsersMapper">
-
+    <select id="login" resultType="com.n0ts.blog.model.entity.Users">
+        SELECT *
+        FROM users
+        WHERE (account = #{dto.account} OR email = #{dto.email})
+          AND password = #{dto.password}
+    </select>
 </mapper>
