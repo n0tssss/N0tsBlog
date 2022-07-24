@@ -1,5 +1,8 @@
 package com.n0ts.blog.controller;
 
+import com.n0ts.blog.annotation.AdminAuthentication;
+import com.n0ts.blog.annotation.CloseAuthentication;
+import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.mapper.UsersMapper;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.service.IUsersService;
@@ -8,9 +11,11 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@RequestMapping("api/test")
 @Api(tags = "测试")
 @RequiredArgsConstructor
 public class TestController {
@@ -26,7 +31,14 @@ public class TestController {
 
     @GetMapping("user")
     @ApiOperation("获取用户表")
+    @CloseAuthentication
     public ResponseResult getUser() {
         return ResponseResult.OK(usersMapper.selectList(null));
+    }
+
+    @GetMapping("exception")
+    @ApiOperation("异常")
+    public ResponseResult error() {
+        throw new CustomException("抛出了一个 400 异常");
     }
 }

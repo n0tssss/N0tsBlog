@@ -1,5 +1,6 @@
 package com.n0ts.blog.service;
 
+import com.n0ts.blog.model.dto.user.LoginDto;
 import com.n0ts.blog.model.entity.Users;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -12,5 +13,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @since 2022-07-03
  */
 public interface IUsersService extends IService<Users> {
-
+    void login(LoginDto loginDto);
 }
