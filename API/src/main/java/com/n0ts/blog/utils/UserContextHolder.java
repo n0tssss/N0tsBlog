@@ -9,6 +9,15 @@ public class UserContextHolder {
     private static final ThreadLocal<TokenBo> tokenVoThreadLocal = new InheritableThreadLocal<>();
 
     /**
+     * 设置当前请求的用户信息
+     *
+     * @param tokenBo 登陆用户信息
+     */
+    public static void set(TokenBo tokenBo) {
+        tokenVoThreadLocal.set(tokenBo);
+    }
+
+    /**
      * 获取当前请求的用户 id
      *
      * @return 用户 id
@@ -19,12 +28,11 @@ public class UserContextHolder {
     }
 
     /**
-     * 设置当前请求的用户信息
-     *
-     * @param tokenBo 登陆用户信息
+     * 获取当前请求的用户信息
+     * @return 用户信息
      */
-    public static void set(TokenBo tokenBo) {
-        tokenVoThreadLocal.set(tokenBo);
+    public static TokenBo getUser() {
+        return tokenVoThreadLocal.get();
     }
 
     /**

@@ -7,6 +7,7 @@ import com.n0ts.blog.mapper.UsersMapper;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.service.IUsersService;
 import com.n0ts.blog.utils.RedisUtil;
+import com.n0ts.blog.utils.UserContextHolder;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
@@ -40,5 +41,11 @@ public class TestController {
     @ApiOperation("异常")
     public ResponseResult error() {
         throw new CustomException("抛出了一个 400 异常");
+    }
+
+    @GetMapping("me")
+    @ApiOperation("获取当前用户信息")
+    public ResponseResult getMe() {
+        return ResponseResult.OK(UserContextHolder.getUser());
     }
 }

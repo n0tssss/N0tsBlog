@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class TokenUtil {
-    private RedisUtil redisUtil;
+    private final RedisUtil redisUtil;
 
     /**
      * 创建 Token
@@ -20,8 +20,8 @@ public class TokenUtil {
      * @return Token
      */
     public String create(TokenBo tokenBo) {
-        String token = "token-" + IdUtil.getSnowflakeNextIdStr();
-        redisUtil.set(token, JSONUtil.toJsonStr(tokenBo), 2880L);
+        String token =  IdUtil.randomUUID();
+        redisUtil.set("token-" + token, JSONUtil.toJsonStr(tokenBo), 2880L);
         return token;
     }
 }
