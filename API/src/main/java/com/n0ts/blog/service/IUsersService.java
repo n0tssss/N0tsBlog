@@ -13,5 +13,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * @since 2022-07-03
  */
 public interface IUsersService extends IService<Users> {
-    void login(LoginDto loginDto);
+    String login(LoginDto loginDto);
 }

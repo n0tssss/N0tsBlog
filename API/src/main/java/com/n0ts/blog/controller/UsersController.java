@@ -34,7 +34,6 @@ public class UsersController {
     @ApiOperation("登陆")
     @CloseAuthentication
     public ResponseResult login(@Valid @RequestBody LoginDto loginDto) {
-        iUsersService.login(loginDto);
-        return ResponseResult.OK();
+        return ResponseResult.OK(iUsersService.login(loginDto));
     }
 }
