@@ -2,4 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.n0ts.blog.mapper.ArticleTagMapper">
 
+    <select id="isArticleTagExistByRegExp" resultType="com.n0ts.blog.model.entity.Articles">
+        SELECT * FROM articles WHERE tag_id REGEXP #{regexp}
+    </select>
 </mapper>
