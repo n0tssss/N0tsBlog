@@ -1,11 +1,10 @@
 package com.n0ts.blog.handler;
 
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.n0ts.blog.annotation.AdminAuthentication;
 import com.n0ts.blog.annotation.CloseAuthentication;
-import com.n0ts.blog.enums.ResponseStatus;
+import com.n0ts.blog.enums.ResponseStatusEnum;
 import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.model.bo.TokenBo;
 import com.n0ts.blog.utils.RedisUtil;
@@ -50,7 +49,7 @@ public class AuthenticationHandler implements HandlerInterceptor {
         TokenBo tokenBo = JSON.parseObject(tokenResult, TokenBo.class);
         // 是否为管理员
         if (((HandlerMethod) handler).getMethodAnnotation(AdminAuthentication.class) != null && tokenBo.getRoleId() != 1) {
-            throw new CustomException(ResponseStatus.UNAUTHENTICATED);
+            throw new CustomException(ResponseStatusEnum.UNAUTHENTICATED);
         }
 
         // 设置信息

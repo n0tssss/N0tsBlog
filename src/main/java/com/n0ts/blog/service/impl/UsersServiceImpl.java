@@ -2,18 +2,30 @@ package com.n0ts.blog.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.SecureUtil;
+import cn.hutool.extra.mail.MailUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.n0ts.blog.enums.EmailCodeEnum;
+import com.n0ts.blog.enums.RolesEnum;
 import com.n0ts.blog.exception.CustomException;
+import com.n0ts.blog.mapper.ConfiguresMapper;
 import com.n0ts.blog.model.bo.TokenBo;
+import com.n0ts.blog.model.dto.user.GetCodeDto;
 import com.n0ts.blog.model.dto.user.LoginDto;
+import com.n0ts.blog.model.dto.user.RegisterDto;
+import com.n0ts.blog.model.entity.Configures;
 import com.n0ts.blog.model.entity.Users;
 import com.n0ts.blog.mapper.UsersMapper;
 import com.n0ts.blog.service.IUsersService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.n0ts.blog.utils.RedisUtil;
 import com.n0ts.blog.utils.TokenUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.Objects;
 
 /**
  * <p>
@@ -28,6 +40,8 @@ import org.springframework.stereotype.Service;
 public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements IUsersService {
     private final UsersMapper usersMapper;
     private final TokenUtil tokenUtil;
+    private final RedisUtil redisUtil;
+    private final ConfiguresMapper configuresMapper;
 
     @Override
     public String login(LoginDto loginDto) {
@@ -42,5 +56,57 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
         }
 
         return tokenUtil.create(BeanUtil.copyProperties(users, TokenBo.class));
+    }
+
+    @Override
+    public void getCode(GetCodeDto getCodeDto) {
+        EmailCodeEnum key = EmailCodeEnum.getKey(getCodeDto.getType());
+        String code = RandomUtil.randomString(6);
+        MailUtil.send(getCodeDto.getEmail(), "N0ts Blog 验证码 - " + key.getName(), StrUtil.format("您的验证码为：{}，十分钟内有效，请勿泄露出去昂~", code), false);
+        redisUtil.set(key.getKey() + getCodeDto.getEmail(), code, 10L);
+    }
+
+    @Override
+    public void checkRegister() {
+        if (configuresMapper.selectOne(new LambdaQueryWrapper<Configures>()
+                .eq(Configures::getName, "register")).getValue().equals("0")) {
+            throw new CustomException("未开启注册功能，请联系管理员");
+        }
+    }
+
+    @Override
+    public void register(RegisterDto registerDto) {
+        EmailCodeEnum registerEnum = EmailCodeEnum.getKey(1);
+        String redisKey = registerEnum.getKey() + registerDto.getEmail();
+        checkRegister(registerDto, redisKey);
+
+        Users registerUser = BeanUtil.copyProperties(registerDto, Users.class);
+        registerUser.setRoleId(RolesEnum.AUTHOR.getId());
+        registerUser.setIntroduce("此人是懒狗，暂未编造个人介绍");
+        registerUser.setHeadImage("");
+        registerUser.setPassword(SecureUtil.md5(registerDto.getPassword()));
+        usersMapper.insert(registerUser);
+        redisUtil.delete(redisKey);
+    }
+
+    private void checkRegister(RegisterDto registerDto, String redisKey) {
+        if (!Objects.equals(redisUtil.get(redisKey), registerDto.getEmailCode())) {
+            throw new CustomException("验证码错误或已过期，请重试");
+        }
+        if (!registerDto.getPassword().equals(registerDto.getConfirmPassword())) {
+            throw new CustomException("两次密码不一致，请检查");
+        }
+        Users users = usersMapper.selectOne(new LambdaQueryWrapper<Users>()
+                .eq(Users::getEmail, registerDto.getEmail())
+                .or()
+                .eq(Users::getAccount, registerDto.getAccount())
+                .select(Users::getAccount, Users::getEmail));
+        if (ObjectUtil.isNotEmpty(users)) {
+            if (registerDto.getAccount().equals(users.getAccount())) {
+                throw new CustomException("此账号已存在，请更换");
+            } else if (registerDto.getEmail().equals(users.getEmail())) {
+                throw new CustomException("此邮箱已存在，请更换");
+            }
+        }
     }
 }

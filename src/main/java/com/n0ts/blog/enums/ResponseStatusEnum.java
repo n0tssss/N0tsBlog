@@ -5,7 +5,7 @@ import lombok.NoArgsConstructor;
 
 @AllArgsConstructor
 @NoArgsConstructor
-public enum ResponseStatus {
+public enum ResponseStatusEnum {
     /**
      * 状态码信息
      */

@@ -2,16 +2,15 @@ package com.n0ts.blog.controller;
 
 import com.n0ts.blog.annotation.CloseAuthentication;
 import com.n0ts.blog.model.ResponseResult;
+import com.n0ts.blog.model.dto.user.GetCodeDto;
 import com.n0ts.blog.model.dto.user.LoginDto;
+import com.n0ts.blog.model.dto.user.RegisterDto;
 import com.n0ts.blog.service.IUsersService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.RestController;
 
 import javax.validation.Valid;
 
@@ -35,5 +34,22 @@ public class UsersController {
     @CloseAuthentication
     public ResponseResult login(@Valid @RequestBody LoginDto loginDto) {
         return ResponseResult.OK(iUsersService.login(loginDto));
+    }
+
+    @GetMapping("code")
+    @ApiOperation("获取验证码")
+    @CloseAuthentication
+    public ResponseResult getCode(@Valid GetCodeDto getCodeDto) {
+        iUsersService.getCode(getCodeDto);
+        return ResponseResult.OK();
+    }
+
+    @PostMapping("register")
+    @ApiOperation("注册")
+    @CloseAuthentication
+    public ResponseResult register(@Valid @RequestBody RegisterDto registerDto) {
+        iUsersService.checkRegister();
+        iUsersService.register(registerDto);
+        return ResponseResult.OK();
     }
 }

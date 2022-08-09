@@ -1,6 +1,8 @@
 package com.n0ts.blog.service;
 
+import com.n0ts.blog.model.dto.user.GetCodeDto;
 import com.n0ts.blog.model.dto.user.LoginDto;
+import com.n0ts.blog.model.dto.user.RegisterDto;
 import com.n0ts.blog.model.entity.Users;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -14,4 +16,10 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IUsersService extends IService<Users> {
     String login(LoginDto loginDto);
+
+    void getCode(GetCodeDto getCodeDto);
+
+    void checkRegister();
+
+    void register(RegisterDto registerDto);
 }
