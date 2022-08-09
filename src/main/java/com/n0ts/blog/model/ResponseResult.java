@@ -1,5 +1,6 @@
 package com.n0ts.blog.model;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.n0ts.blog.enums.ResponseStatusEnum;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -22,7 +23,17 @@ public class ResponseResult {
     private Object data;
 
     /**
+     * 200 成功
+     *
+     * @return ResponseResult
+     */
+    public static ResponseResult OK() {
+        return OK(null);
+    }
+
+    /**
      * 200 成功 - 带数据
+     *
      * @param data 数据
      * @return ResponseResult
      */
@@ -31,15 +42,18 @@ public class ResponseResult {
     }
 
     /**
-     * 200 成功
-     * @return ResponseResult
+     * 200 成功 - 分页
+     * @param page page 分页数据
+     * @return 封装好的 page
      */
-    public static ResponseResult OK() {
-        return OK(null);
+    public static ResponseResult PAGE(IPage<?> page) {
+        return new ResponseResult(ResponseStatusEnum.OK.getCode(), ResponseStatusEnum.OK.getMsg(),
+                ResponsePages.createResponsePages(page));
     }
 
     /**
      * 400 错误
+     *
      * @param msg 错误信息
      * @return ResponseResult
      */
@@ -49,6 +63,7 @@ public class ResponseResult {
 
     /**
      * 500 错误
+     *
      * @param msg 错误信息
      * @return ResponseResult
      */
@@ -58,7 +73,8 @@ public class ResponseResult {
 
     /**
      * 自定义错误信息
-     * @param msg 错误信息
+     *
+     * @param msg                错误信息
      * @param responseStatusEnum 自定义状态码
      * @return ResponseResult
      */

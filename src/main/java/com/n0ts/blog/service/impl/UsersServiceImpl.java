@@ -12,6 +12,7 @@ import com.n0ts.blog.enums.RolesEnum;
 import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.mapper.ConfiguresMapper;
 import com.n0ts.blog.model.bo.TokenBo;
+import com.n0ts.blog.model.dto.user.ForgetDto;
 import com.n0ts.blog.model.dto.user.GetCodeDto;
 import com.n0ts.blog.model.dto.user.LoginDto;
 import com.n0ts.blog.model.dto.user.RegisterDto;
@@ -62,7 +63,8 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
     public void getCode(GetCodeDto getCodeDto) {
         EmailCodeEnum key = EmailCodeEnum.getKey(getCodeDto.getType());
         String code = RandomUtil.randomString(6);
-        MailUtil.send(getCodeDto.getEmail(), "N0ts Blog 验证码 - " + key.getName(), StrUtil.format("您的验证码为：{}，十分钟内有效，请勿泄露出去昂~", code), false);
+        MailUtil.send(getCodeDto.getEmail(), "N0ts Blog 验证码 - " + key.getName(), StrUtil.format(
+                "您的验证码为：{}，十分钟内有效，请勿泄露出去昂~", code), false);
         redisUtil.set(key.getKey() + getCodeDto.getEmail(), code, 10L);
     }
 
@@ -78,18 +80,6 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
     public void register(RegisterDto registerDto) {
         EmailCodeEnum registerEnum = EmailCodeEnum.getKey(1);
         String redisKey = registerEnum.getKey() + registerDto.getEmail();
-        checkRegister(registerDto, redisKey);
-
-        Users registerUser = BeanUtil.copyProperties(registerDto, Users.class);
-        registerUser.setRoleId(RolesEnum.AUTHOR.getId());
-        registerUser.setIntroduce("此人是懒狗，暂未编造个人介绍");
-        registerUser.setHeadImage("");
-        registerUser.setPassword(SecureUtil.md5(registerDto.getPassword()));
-        usersMapper.insert(registerUser);
-        redisUtil.delete(redisKey);
-    }
-
-    private void checkRegister(RegisterDto registerDto, String redisKey) {
         if (!Objects.equals(redisUtil.get(redisKey), registerDto.getEmailCode())) {
             throw new CustomException("验证码错误或已过期，请重试");
         }
@@ -108,5 +98,25 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
                 throw new CustomException("此邮箱已存在，请更换");
             }
         }
+
+        Users registerUser = BeanUtil.copyProperties(registerDto, Users.class);
+        registerUser.setRoleId(RolesEnum.AUTHOR.getId());
+        registerUser.setIntroduce("此人是懒狗，暂未编造个人介绍");
+        registerUser.setHeadImage("");
+        registerUser.setPassword(SecureUtil.md5(registerDto.getPassword()));
+        usersMapper.insert(registerUser);
+        redisUtil.delete(redisKey);
+    }
+
+    @Override
+    public void forget(ForgetDto forgetDto) {
+        EmailCodeEnum forgetEnum = EmailCodeEnum.getKey(2);
+        if (!redisUtil.get(forgetEnum.getKey() + forgetDto.getEmail()).equals(forgetDto.getEmailCode())) {
+            throw new CustomException("验证码错误或已过期，请重试");
+        }
+        Users users = new Users();
+        users.setPassword(SecureUtil.md5(forgetDto.getPassword()));
+        usersMapper.update(users, new LambdaQueryWrapper<Users>()
+                .eq(Users::getEmail, forgetDto.getEmail()));
     }
 }

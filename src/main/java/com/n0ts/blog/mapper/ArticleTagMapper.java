@@ -2,6 +2,9 @@ package com.n0ts.blog.mapper;
 
 import com.n0ts.blog.model.entity.ArticleTag;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.n0ts.blog.model.entity.Articles;
+
+import java.util.List;
 
 /**
  * <p>
@@ -13,4 +16,5 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  */
 public interface ArticleTagMapper extends BaseMapper<ArticleTag> {
 
+    List<Articles> isArticleTagExistByRegExp(String regexp);
 }

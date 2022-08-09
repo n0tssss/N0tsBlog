@@ -49,7 +49,7 @@ public class Articles implements Serializable {
     private Integer classifyId;
 
     @ApiModelProperty("文章标签 ID（逗号分割）")
-    private Integer tagId;
+    private String tagId;
 
     @ApiModelProperty("发布日期")
     @TableField(fill = FieldFill.INSERT)

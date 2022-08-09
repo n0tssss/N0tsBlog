@@ -1,5 +1,6 @@
 package com.n0ts.blog.service;
 
+import com.n0ts.blog.model.dto.user.ForgetDto;
 import com.n0ts.blog.model.dto.user.GetCodeDto;
 import com.n0ts.blog.model.dto.user.LoginDto;
 import com.n0ts.blog.model.dto.user.RegisterDto;
@@ -22,4 +23,6 @@ public interface IUsersService extends IService<Users> {
     void checkRegister();
 
     void register(RegisterDto registerDto);
+
+    void forget(ForgetDto forgetDto);
 }

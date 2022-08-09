@@ -2,6 +2,7 @@ package com.n0ts.blog.controller;
 
 import com.n0ts.blog.annotation.CloseAuthentication;
 import com.n0ts.blog.model.ResponseResult;
+import com.n0ts.blog.model.dto.user.ForgetDto;
 import com.n0ts.blog.model.dto.user.GetCodeDto;
 import com.n0ts.blog.model.dto.user.LoginDto;
 import com.n0ts.blog.model.dto.user.RegisterDto;
@@ -50,6 +51,14 @@ public class UsersController {
     public ResponseResult register(@Valid @RequestBody RegisterDto registerDto) {
         iUsersService.checkRegister();
         iUsersService.register(registerDto);
+        return ResponseResult.OK();
+    }
+
+    @PostMapping("forget")
+    @ApiOperation("找回密码")
+    @CloseAuthentication
+    public ResponseResult forgetPassword(@Valid @RequestBody ForgetDto forgetDto) {
+        iUsersService.forget(forgetDto);
         return ResponseResult.OK();
     }
 }

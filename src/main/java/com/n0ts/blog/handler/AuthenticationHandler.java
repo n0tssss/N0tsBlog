@@ -4,6 +4,7 @@ import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSON;
 import com.n0ts.blog.annotation.AdminAuthentication;
 import com.n0ts.blog.annotation.CloseAuthentication;
+import com.n0ts.blog.annotation.MasterAuthentication;
 import com.n0ts.blog.enums.ResponseStatusEnum;
 import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.model.bo.TokenBo;
@@ -47,8 +48,16 @@ public class AuthenticationHandler implements HandlerInterceptor {
         }
 
         TokenBo tokenBo = JSON.parseObject(tokenResult, TokenBo.class);
+
+        // 是否为站长
+        if (((HandlerMethod) handler).getMethodAnnotation(MasterAuthentication.class) != null &&
+                tokenBo.getRoleId() != 1) {
+            throw new CustomException(ResponseStatusEnum.UNAUTHENTICATED);
+        }
         // 是否为管理员
-        if (((HandlerMethod) handler).getMethodAnnotation(AdminAuthentication.class) != null && tokenBo.getRoleId() != 1) {
+        if (((HandlerMethod) handler).getMethodAnnotation(AdminAuthentication.class) != null &&
+                tokenBo.getRoleId() != 1 &&
+                tokenBo.getRoleId() != 2) {
             throw new CustomException(ResponseStatusEnum.UNAUTHENTICATED);
         }
 
