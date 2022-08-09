@@ -1,7 +1,7 @@
 package com.n0ts.blog.handler;
 
 import cn.hutool.core.util.StrUtil;
-import com.n0ts.blog.enums.ResponseStatus;
+import com.n0ts.blog.enums.ResponseStatusEnum;
 import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.model.ResponseResult;
 import org.springframework.validation.BindException;
@@ -27,7 +27,7 @@ public class GlobalExceptionHandler {
     public ResponseResult runtimeException(Exception e) {
         System.out.println("============ 服务器出错了哥 ============\n" + e.getMessage() + "\n" +
                 "====================================");
-        return ResponseResult.FAIL(ResponseStatus.SERVER_ERROR.getMsg(), ResponseStatus.SERVER_ERROR);
+        return ResponseResult.FAIL(ResponseStatusEnum.SERVER_ERROR.getMsg(), ResponseStatusEnum.SERVER_ERROR);
     }
 
     /**
@@ -48,9 +48,9 @@ public class GlobalExceptionHandler {
     public ResponseResult methodArgumentNotValidException(MethodArgumentNotValidException e) {
         FieldError fieldError = e.getFieldError();
         if (fieldError != null && StrUtil.isNotBlank(fieldError.getDefaultMessage())) {
-            return ResponseResult.FAIL(fieldError.getDefaultMessage(), ResponseStatus.BAD_REQUEST);
+            return ResponseResult.FAIL(fieldError.getDefaultMessage(), ResponseStatusEnum.BAD_REQUEST);
         } else {
-            return ResponseResult.FAIL("参数错误", ResponseStatus.BAD_REQUEST);
+            return ResponseResult.FAIL("参数错误", ResponseStatusEnum.BAD_REQUEST);
         }
     }
 
@@ -61,9 +61,9 @@ public class GlobalExceptionHandler {
     public ResponseResult bindException(BindException e) {
         FieldError fieldError = e.getFieldError();
         if (fieldError != null && StrUtil.isNotBlank(fieldError.getDefaultMessage())) {
-            return ResponseResult.FAIL(fieldError.getDefaultMessage(), ResponseStatus.BAD_REQUEST);
+            return ResponseResult.FAIL(fieldError.getDefaultMessage(), ResponseStatusEnum.BAD_REQUEST);
         } else {
-            return ResponseResult.FAIL("参数错误", ResponseStatus.BAD_REQUEST);
+            return ResponseResult.FAIL("参数错误", ResponseStatusEnum.BAD_REQUEST);
         }
     }
 
@@ -77,6 +77,6 @@ public class GlobalExceptionHandler {
         for (ConstraintViolation<?> constraintViolation : constraintViolations) {
             sj.add(constraintViolation.getMessage());
         }
-        return ResponseResult.FAIL(sj.toString(), ResponseStatus.BAD_REQUEST);
+        return ResponseResult.FAIL(sj.toString(), ResponseStatusEnum.BAD_REQUEST);
     }
 }
