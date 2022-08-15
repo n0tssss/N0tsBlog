@@ -26,4 +26,6 @@ public interface IArticleTagService extends IService<ArticleTag> {
     void updateArticleTag(UpdateArticleTagDto updateArticleTagDto);
 
     void deleteBatchArticleTag(List<Integer> ids);
+
+    List<ArticleTag> getSelectArticleTagList(String name);
 }

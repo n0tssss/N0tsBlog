@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.StringJoiner;
 
 /**
  * <p>
@@ -86,16 +87,27 @@ public class ArticleTagServiceImpl extends ServiceImpl<ArticleTagMapper, Article
 
     @Override
     public void deleteBatchArticleTag(List<Integer> ids) {
-        StringBuilder stringBuilder = new StringBuilder();
+        StringJoiner stringJoiner = new StringJoiner("|");
         ids.forEach(id -> {
-            stringBuilder.append(id).append("|");
+            stringJoiner.add(id.toString());
         });
-        StringBuilder regexp = new StringBuilder(stringBuilder.substring(0, stringBuilder.length() - 1));
 
-        List<Articles> articles = articleTagMapper.isArticleTagExistByRegExp(String.valueOf(regexp));
+        List<Articles> articles = articleTagMapper.isArticleTagExistByRegExp(String.valueOf(stringJoiner));
         if (articles.size() > 0) {
             Articles errMsg = articles.get(0);
-            throw new CustomException(StrUtil.format("标签 {} 已被 {} 文章使用", errMsg.getTagId(), errMsg.getId()));
+            throw new CustomException(StrUtil.format("标签 id {} 已被文章 id {} 使用", errMsg.getTagId(), errMsg.getId()));
         }
+
+        articleTagMapper.deleteBatchIds(ids);
+    }
+
+    @Override
+    public List<ArticleTag> getSelectArticleTagList(String name) {
+        LambdaQueryWrapper<ArticleTag> wrapper = new LambdaQueryWrapper<>();
+        wrapper.last("limit 30");
+        if (StrUtil.isNotBlank(name)) {
+            wrapper.like(ArticleTag::getName, name);
+        }
+        return articleTagMapper.selectList(wrapper);
     }
 }
