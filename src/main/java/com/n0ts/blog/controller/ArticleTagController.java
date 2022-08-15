@@ -1,6 +1,7 @@
 package com.n0ts.blog.controller;
 
 import com.n0ts.blog.annotation.AdminAuthentication;
+import com.n0ts.blog.annotation.CloseAuthentication;
 import com.n0ts.blog.annotation.MasterAuthentication;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.article.tag.AddTagDto;
@@ -60,5 +61,11 @@ public class ArticleTagController {
     public ResponseResult deleteBatchArticleTag(@Valid @RequestBody List<Integer> ids) {
         iArticleTagService.deleteBatchArticleTag(ids);
         return ResponseResult.OK();
+    }
+
+    @GetMapping("select")
+    @ApiOperation("下拉框选择文章标签")
+    public ResponseResult getSelectArticleTagList(String name) {
+        return ResponseResult.OK(iArticleTagService.getSelectArticleTagList(name));
     }
 }
