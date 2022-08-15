@@ -1,7 +1,7 @@
 package com.n0ts.blog.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.n0ts.blog.model.dto.article.tag.AddTagDto;
+import com.n0ts.blog.model.dto.article.tag.AddArticleTagDto;
 import com.n0ts.blog.model.dto.article.tag.GetArticleTagListDto;
 import com.n0ts.blog.model.dto.article.tag.UpdateArticleTagDto;
 import com.n0ts.blog.model.entity.ArticleTag;
@@ -19,7 +19,7 @@ import java.util.List;
  */
 public interface IArticleTagService extends IService<ArticleTag> {
 
-    void addArticleTag(AddTagDto addTagDto);
+    void addArticleTag(AddArticleTagDto addArticleTagDto);
 
     IPage<ArticleTag> getArticleTagList(GetArticleTagListDto getArticleTagListDto);
 

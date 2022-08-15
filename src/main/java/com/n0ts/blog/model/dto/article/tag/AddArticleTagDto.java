@@ -8,7 +8,7 @@ import javax.validation.constraints.NotBlank;
 
 @Data
 @ApiModel(description = "添加文章标签参数")
-public class AddTagDto {
+public class AddArticleTagDto {
     @ApiModelProperty(value = "标签名字", required = true, example = "日常")
     @NotBlank(message = "标签名字不能为空")
     private String name;

@@ -1,7 +1,13 @@
 package com.n0ts.blog.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.n0ts.blog.model.dto.article.classify.AddArticleClassifyDto;
+import com.n0ts.blog.model.dto.article.classify.GetArticleClassifyListDto;
+import com.n0ts.blog.model.dto.article.classify.UpdateArticleClassifyDto;
 import com.n0ts.blog.model.entity.ArticleClassify;
 import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
 
 /**
  * <p>
@@ -13,4 +19,13 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IArticleClassifyService extends IService<ArticleClassify> {
 
+    void addArticleClassify(AddArticleClassifyDto addArticleClassifyDto);
+
+    IPage<ArticleClassify> getArticleClassifyList(GetArticleClassifyListDto getArticleClassifyListDto);
+
+    void updateArticleClassify(UpdateArticleClassifyDto updateArticleClassifyDto);
+
+    void deleteArticleClassify(Integer id);
+
+    List<ArticleClassify> getSelectArticleClassifyList(String name);
 }
