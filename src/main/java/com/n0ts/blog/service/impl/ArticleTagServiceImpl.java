@@ -6,7 +6,7 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.n0ts.blog.exception.CustomException;
-import com.n0ts.blog.model.dto.article.tag.AddTagDto;
+import com.n0ts.blog.model.dto.article.tag.AddArticleTagDto;
 import com.n0ts.blog.model.dto.article.tag.GetArticleTagListDto;
 import com.n0ts.blog.model.dto.article.tag.UpdateArticleTagDto;
 import com.n0ts.blog.model.entity.ArticleTag;
@@ -34,21 +34,21 @@ public class ArticleTagServiceImpl extends ServiceImpl<ArticleTagMapper, Article
     private final ArticleTagMapper articleTagMapper;
 
     @Override
-    public void addArticleTag(AddTagDto addTagDto) {
+    public void addArticleTag(AddArticleTagDto addArticleTagDto) {
         ArticleTag articleTag = articleTagMapper.selectOne(new LambdaQueryWrapper<ArticleTag>()
-                .eq(ArticleTag::getName, addTagDto.getName())
+                .eq(ArticleTag::getName, addArticleTagDto.getName())
                 .or()
-                .eq(ArticleTag::getAlias, addTagDto.getAlias()));
+                .eq(ArticleTag::getAlias, addArticleTagDto.getAlias()));
         if (ObjectUtil.isNotEmpty(articleTag)) {
-            if (articleTag.getName().equals(addTagDto.getName())) {
+            if (articleTag.getName().equals(addArticleTagDto.getName())) {
                 throw new CustomException("此名字已存在，换一个名字吧");
             }
-            if (articleTag.getAlias().equals(addTagDto.getAlias())) {
+            if (articleTag.getAlias().equals(addArticleTagDto.getAlias())) {
                 throw new CustomException("此别名已存在，换一个名字吧");
             }
         }
 
-        articleTagMapper.insert(BeanUtil.copyProperties(addTagDto, ArticleTag.class));
+        articleTagMapper.insert(BeanUtil.copyProperties(addArticleTagDto, ArticleTag.class));
     }
 
     @Override

@@ -1,10 +1,8 @@
 package com.n0ts.blog.controller;
 
 import com.n0ts.blog.annotation.AdminAuthentication;
-import com.n0ts.blog.annotation.CloseAuthentication;
-import com.n0ts.blog.annotation.MasterAuthentication;
 import com.n0ts.blog.model.ResponseResult;
-import com.n0ts.blog.model.dto.article.tag.AddTagDto;
+import com.n0ts.blog.model.dto.article.tag.AddArticleTagDto;
 import com.n0ts.blog.model.dto.article.tag.GetArticleTagListDto;
 import com.n0ts.blog.model.dto.article.tag.UpdateArticleTagDto;
 import com.n0ts.blog.service.IArticleTagService;
@@ -12,7 +10,6 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.stereotype.Controller;
 
 import javax.validation.Valid;
 import java.util.List;
@@ -35,8 +32,8 @@ public class ArticleTagController {
     @PostMapping
     @ApiOperation("新增文章标签")
     @AdminAuthentication
-    public ResponseResult addArticleTag(@RequestBody @Valid AddTagDto addTagDto) {
-        iArticleTagService.addArticleTag(addTagDto);
+    public ResponseResult addArticleTag(@RequestBody @Valid AddArticleTagDto addArticleTagDto) {
+        iArticleTagService.addArticleTag(addArticleTagDto);
         return ResponseResult.OK();
     }
 

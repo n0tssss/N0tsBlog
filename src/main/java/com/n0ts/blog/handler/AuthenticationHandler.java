@@ -52,13 +52,13 @@ public class AuthenticationHandler implements HandlerInterceptor {
         // 是否为站长
         if (((HandlerMethod) handler).getMethodAnnotation(MasterAuthentication.class) != null &&
                 tokenBo.getRoleId() != 1) {
-            throw new CustomException(ResponseStatusEnum.UNAUTHENTICATED);
+            throw new CustomException(ResponseStatusEnum.UNAUTHORIZED);
         }
         // 是否为管理员
         if (((HandlerMethod) handler).getMethodAnnotation(AdminAuthentication.class) != null &&
                 tokenBo.getRoleId() != 1 &&
                 tokenBo.getRoleId() != 2) {
-            throw new CustomException(ResponseStatusEnum.UNAUTHENTICATED);
+            throw new CustomException(ResponseStatusEnum.UNAUTHORIZED);
         }
 
         // 设置信息
