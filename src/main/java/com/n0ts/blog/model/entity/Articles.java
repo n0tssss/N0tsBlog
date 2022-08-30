@@ -42,6 +42,9 @@ public class Articles implements Serializable {
     @ApiModelProperty("浏览量")
     private Integer views;
 
+    @ApiModelProperty("是否为草稿")
+    private Boolean isDraft;
+
     @ApiModelProperty("访问密码")
     private String password;
 

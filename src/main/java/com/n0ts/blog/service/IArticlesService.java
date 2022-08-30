@@ -1,5 +1,6 @@
 package com.n0ts.blog.service;
 
+import com.n0ts.blog.model.dto.article.AddArticleDto;
 import com.n0ts.blog.model.entity.Articles;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -13,4 +14,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IArticlesService extends IService<Articles> {
 
+    Integer add(AddArticleDto addArticleDto);
 }
