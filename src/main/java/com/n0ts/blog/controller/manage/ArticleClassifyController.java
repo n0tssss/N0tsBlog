@@ -1,4 +1,4 @@
-package com.n0ts.blog.controller;
+package com.n0ts.blog.controller.manage;
 
 import com.n0ts.blog.annotation.AdminAuthentication;
 import com.n0ts.blog.model.ResponseResult;
@@ -24,7 +24,7 @@ import javax.validation.Valid;
  */
 @RestController
 @Api(tags = "文章分类")
-@RequestMapping("/api/article/classify")
+@RequestMapping("/api/manage/article/classify")
 @RequiredArgsConstructor
 public class ArticleClassifyController {
     private final IArticleClassifyService articleClassifyService;

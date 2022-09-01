@@ -1,18 +1,18 @@
-package com.n0ts.blog.controller;
+package com.n0ts.blog.controller.manage;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.stereotype.Controller;
 
 /**
  * <p>
- * 评论 前端控制器
+ * 角色表 前端控制器
  * </p>
  *
  * @author N0ts
  * @since 2022-07-03
  */
 @Controller
-@RequestMapping("/comments")
-public class CommentsController {
+@RequestMapping("/role")
+public class RoleController {
 
 }

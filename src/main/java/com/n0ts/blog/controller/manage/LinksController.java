@@ -1,4 +1,4 @@
-package com.n0ts.blog.controller;
+package com.n0ts.blog.controller.manage;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.stereotype.Controller;

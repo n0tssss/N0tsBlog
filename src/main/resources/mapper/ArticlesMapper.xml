@@ -2,4 +2,10 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.n0ts.blog.mapper.ArticlesMapper">
 
+    <select id="getList" resultType="com.n0ts.blog.model.vo.article.GetArticleListVo">
+        SELECT *, user.nick_name AS 'authorName', classify.name AS 'classifyName'
+        FROM articles article
+                 LEFT JOIN users user ON user.id = article.author
+                 LEFT JOIN article_classify classify ON classify.id = article.classify_id
+    </select>
 </mapper>

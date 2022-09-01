@@ -51,9 +51,6 @@ public class Articles implements Serializable {
     @ApiModelProperty("文章分类 ID")
     private Integer classifyId;
 
-    @ApiModelProperty("文章标签 ID（逗号分割）")
-    private String tagId;
-
     @ApiModelProperty("发布日期")
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;

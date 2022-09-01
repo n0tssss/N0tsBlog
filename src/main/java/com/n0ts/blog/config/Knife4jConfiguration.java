@@ -13,8 +13,8 @@ import springfox.documentation.swagger2.annotations.EnableSwagger2WebMvc;
 @Configuration
 @EnableSwagger2WebMvc
 public class Knife4jConfiguration {
-    @Bean(value = "N0tsBlog")
-    public Docket defaultApi2() {
+    @Bean
+    public Docket manageApi() {
         return new Docket(DocumentationType.SWAGGER_2)
                 .apiInfo(new ApiInfoBuilder()
                         .title("N0ts Blog")
@@ -23,10 +23,46 @@ public class Knife4jConfiguration {
                         .version("1.0")
                         .build())
                 //分组名称
-                .groupName("1.0")
+                .groupName("后台")
                 .select()
                 //这里指定Controller扫描包路径
-                .apis(RequestHandlerSelectors.basePackage("com.n0ts.blog.controller"))
+                .apis(RequestHandlerSelectors.basePackage("com.n0ts.blog.controller.manage"))
+                .paths(PathSelectors.any())
+                .build();
+    }
+
+    @Bean
+    public Docket pcApi() {
+        return new Docket(DocumentationType.SWAGGER_2)
+                .apiInfo(new ApiInfoBuilder()
+                        .title("N0ts Blog")
+                        .description("Blog API")
+                        .contact(new Contact("N0ts", "n0ts.cn", "mail@n0ts.cn"))
+                        .version("1.0")
+                        .build())
+                //分组名称
+                .groupName("前台")
+                .select()
+                //这里指定Controller扫描包路径
+                .apis(RequestHandlerSelectors.basePackage("com.n0ts.blog.controller.pc"))
+                .paths(PathSelectors.any())
+                .build();
+    }
+
+    @Bean
+    public Docket testApi() {
+        return new Docket(DocumentationType.SWAGGER_2)
+                .apiInfo(new ApiInfoBuilder()
+                        .title("N0ts Blog")
+                        .description("Blog API")
+                        .contact(new Contact("N0ts", "n0ts.cn", "mail@n0ts.cn"))
+                        .version("1.0")
+                        .build())
+                //分组名称
+                .groupName("测试")
+                .select()
+                //这里指定Controller扫描包路径
+                .apis(RequestHandlerSelectors.basePackage("com.n0ts.blog.controller.test"))
                 .paths(PathSelectors.any())
                 .build();
     }

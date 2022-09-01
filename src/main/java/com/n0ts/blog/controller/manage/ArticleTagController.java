@@ -1,4 +1,4 @@
-package com.n0ts.blog.controller;
+package com.n0ts.blog.controller.manage;
 
 import com.n0ts.blog.annotation.AdminAuthentication;
 import com.n0ts.blog.model.ResponseResult;
@@ -24,7 +24,7 @@ import java.util.List;
  */
 @RestController
 @Api(tags = "文章标签")
-@RequestMapping("/api/article/tag")
+@RequestMapping("/api/manage/article/tag")
 @RequiredArgsConstructor
 public class ArticleTagController {
     private final IArticleTagService iArticleTagService;

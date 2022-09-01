@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
+import com.n0ts.blog.model.dto.PageInfoDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -18,7 +19,7 @@ import java.time.LocalDateTime;
  **/
 @Data
 @ApiModel(description = "获取文章列表参数")
-public class GetArticleListDto {
+public class GetArticleListDto extends PageInfoDto {
     @ApiModelProperty("文章 ID")
     private Integer id;
 

@@ -1,8 +1,11 @@
 package com.n0ts.blog.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.n0ts.blog.model.dto.article.AddArticleDto;
+import com.n0ts.blog.model.dto.article.GetArticleListDto;
 import com.n0ts.blog.model.entity.Articles;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.n0ts.blog.model.vo.article.GetArticleListVo;
 
 /**
  * <p>
@@ -15,4 +18,6 @@ import com.baomidou.mybatisplus.extension.service.IService;
 public interface IArticlesService extends IService<Articles> {
 
     Integer add(AddArticleDto addArticleDto);
+
+    IPage<GetArticleListVo> getList(GetArticleListDto getArticleListDto);
 }
