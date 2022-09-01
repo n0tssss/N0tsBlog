@@ -6,9 +6,11 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.n0ts.blog.exception.CustomException;
+import com.n0ts.blog.mapper.ArticleMidTagMapper;
 import com.n0ts.blog.model.dto.article.tag.AddArticleTagDto;
 import com.n0ts.blog.model.dto.article.tag.GetArticleTagListDto;
 import com.n0ts.blog.model.dto.article.tag.UpdateArticleTagDto;
+import com.n0ts.blog.model.entity.ArticleMidTag;
 import com.n0ts.blog.model.entity.ArticleTag;
 import com.n0ts.blog.mapper.ArticleTagMapper;
 import com.n0ts.blog.model.entity.Articles;
@@ -32,6 +34,7 @@ import java.util.StringJoiner;
 @RequiredArgsConstructor
 public class ArticleTagServiceImpl extends ServiceImpl<ArticleTagMapper, ArticleTag> implements IArticleTagService {
     private final ArticleTagMapper articleTagMapper;
+    private final ArticleMidTagMapper articleMidTagMapper;
 
     @Override
     public void addArticleTag(AddArticleTagDto addArticleTagDto) {
@@ -87,15 +90,10 @@ public class ArticleTagServiceImpl extends ServiceImpl<ArticleTagMapper, Article
 
     @Override
     public void deleteBatchArticleTag(List<Integer> ids) {
-        StringJoiner stringJoiner = new StringJoiner("|");
-        ids.forEach(id -> {
-            stringJoiner.add(id.toString());
-        });
-
-        List<Articles> articles = articleTagMapper.isArticleTagExistByRegExp(String.valueOf(stringJoiner));
-        if (articles.size() > 0) {
-            Articles errMsg = articles.get(0);
-            throw new CustomException(StrUtil.format("标签 id {} 已被文章 id {} 使用", errMsg.getTagId(), errMsg.getId()));
+        List<ArticleMidTag> articleMidTags = articleMidTagMapper.selectList(new LambdaQueryWrapper<ArticleMidTag>().in(ArticleMidTag::getTagId, ids));
+        if (articleMidTags.size() > 0) {
+            ArticleMidTag articleMidTag = articleMidTags.get(0);
+            throw new CustomException(StrUtil.format("标签 id {} 已被文章 id {} 使用", articleMidTag.getTagId(), articleMidTag.getArticleId()));
         }
 
         articleTagMapper.deleteBatchIds(ids);

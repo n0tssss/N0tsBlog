@@ -1,4 +1,4 @@
-package com.n0ts.blog.controller;
+package com.n0ts.blog.controller.manage;
 
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.article.AddArticleDto;
@@ -22,7 +22,7 @@ import javax.validation.Valid;
  */
 @RestController
 @Api(tags = "文章")
-@RequestMapping("/api/article")
+@RequestMapping("/api/manage/article")
 @RequiredArgsConstructor
 public class ArticlesController {
     private final IArticlesService articlesService;
@@ -37,6 +37,6 @@ public class ArticlesController {
     @GetMapping
     @ApiOperation("获取文章列表")
     public ResponseResult getList(GetArticleListDto getArticleListDto) {
-        return ResponseResult.OK();
+        return ResponseResult.PAGE(articlesService.getList(getArticleListDto));
     }
 }

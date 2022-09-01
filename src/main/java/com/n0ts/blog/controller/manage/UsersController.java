@@ -1,4 +1,4 @@
-package com.n0ts.blog.controller;
+package com.n0ts.blog.controller.manage;
 
 import com.n0ts.blog.annotation.CloseAuthentication;
 import com.n0ts.blog.model.ResponseResult;

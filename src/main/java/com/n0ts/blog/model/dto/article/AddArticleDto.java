@@ -43,5 +43,5 @@ public class AddArticleDto {
 
     @ApiModelProperty(value = "文章标签 ID", required = true, example = "[1,2]")
     @NotNull(message = "文章标签 ID 不能为空")
-    private List<String> tagId;
+    private List<Integer> tagId;
 }

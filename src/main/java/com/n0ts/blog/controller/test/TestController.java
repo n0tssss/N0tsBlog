@@ -1,4 +1,4 @@
-package com.n0ts.blog.controller;
+package com.n0ts.blog.controller.test;
 
 import com.n0ts.blog.annotation.AdminAuthentication;
 import com.n0ts.blog.annotation.CloseAuthentication;

@@ -1,7 +1,11 @@
 package com.n0ts.blog.mapper;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.n0ts.blog.model.dto.article.GetArticleListDto;
 import com.n0ts.blog.model.entity.Articles;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.n0ts.blog.model.vo.article.GetArticleListVo;
+import org.apache.ibatis.annotations.Param;
 
 /**
  * <p>
@@ -13,4 +17,5 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
  */
 public interface ArticlesMapper extends BaseMapper<Articles> {
 
+    IPage<GetArticleListVo> getList(IPage<Object> page, @Param("dto") GetArticleListDto getArticleListDto);
 }

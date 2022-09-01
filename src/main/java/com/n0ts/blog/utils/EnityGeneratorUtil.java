@@ -15,14 +15,7 @@ public class EnityGeneratorUtil {
     /**
      * 需要生成的表名
      */
-    private static final String tableName = "article_classify\n" +
-            "article_tag\n" +
-            "articles\n" +
-            "comments\n" +
-            "configures\n" +
-            "links\n" +
-            "role\n" +
-            "users\n";
+    private static final String tableName = "article_mid_tag";
 
     private static void generator() {
         FastAutoGenerator.create("jdbc:mysql://saodog.cn:3306/n0ts", "n0ts", "5pyAn0ts54ixxhj=1")
@@ -47,7 +40,11 @@ public class EnityGeneratorUtil {
                             .enableLombok()
                             // 创建时间默认
                             .addTableFills(new Column("create_time", FieldFill.INSERT))
-                            .addTableFills(new Column("update_time", FieldFill.UPDATE));
+                            .addTableFills(new Column("update_time", FieldFill.UPDATE))
+                            // Controller 策略配置
+                            .controllerBuilder()
+                            // 开启生成 @RestController 控制器
+                            .enableRestStyle();
                 })
                 .templateEngine(new FreemarkerTemplateEngine()) // 使用Freemarker引擎模板，默认的是Velocity引擎模板
                 .execute();

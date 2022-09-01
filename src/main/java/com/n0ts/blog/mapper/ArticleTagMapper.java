@@ -16,5 +16,4 @@ import java.util.List;
  */
 public interface ArticleTagMapper extends BaseMapper<ArticleTag> {
 
-    List<Articles> isArticleTagExistByRegExp(String regexp);
 }
