@@ -22,14 +22,10 @@ import java.util.List;
 @ApiModel(description = "文章列表数据")
 public class GetArticleListVo {
     @ApiModelProperty("文章 ID")
-    @TableId(value = "id", type = IdType.AUTO)
     private Integer id;
 
     @ApiModelProperty("文章标题")
     private String title;
-
-    @ApiModelProperty("文章内容")
-    private String content;
 
     @ApiModelProperty("作者（用户 ID）")
     private Integer author;

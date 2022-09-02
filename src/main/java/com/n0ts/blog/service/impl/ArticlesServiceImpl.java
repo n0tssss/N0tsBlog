@@ -75,7 +75,6 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
         IPage<GetArticleListVo> articles = articlesMapper.getList(getArticleListDto.createPage(), getArticleListDto);
         List<GetArticleListVo> records = articles.getRecords();
         List<Integer> articleIds = records.stream().map(GetArticleListVo::getId).collect(Collectors.toList());
-
         Map<Integer, List<GetArticleListVo.articleTag>> rMap = articleMidTagMapper
                 .getArticleTagListByArticleId(articleIds)
                 .stream()

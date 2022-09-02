@@ -3,9 +3,45 @@
 <mapper namespace="com.n0ts.blog.mapper.ArticlesMapper">
 
     <select id="getList" resultType="com.n0ts.blog.model.vo.article.GetArticleListVo">
-        SELECT *, user.nick_name AS 'authorName', classify.name AS 'classifyName'
+        SELECT article.id,
+        article.title,
+        article.author,
+        user.nick_name AS 'authorName',
+        article.views,
+        article.is_draft,
+        article.password,
+        article.classify_id,
+        classify.name AS 'classifyName',
+        article.create_time,
+        article.update_time
         FROM articles article
-                 LEFT JOIN users user ON user.id = article.author
-                 LEFT JOIN article_classify classify ON classify.id = article.classify_id
+        LEFT JOIN users user ON user.id = article.author
+        LEFT JOIN article_classify classify ON classify.id = article.classify_id
+        <where>
+            <if test="dto.id != null">
+                article.id = #{dto.id}
+            </if>
+            <if test="dto.title != null and dto.title != ''">
+                article.title = CONCAT('%', #{dto.title}, '%')
+            </if>
+            <if test="dto.author != null">
+                article.author = #{dto.author}
+            </if>
+            <if test="dto.isDraft != null">
+                article.is_draft = #{dto.isDraft}
+            </if>
+            <if test="dto.classifyId != null">
+                article.classify_id = #{dto.classifyId}
+            </if>
+            <if test="dto.classifyId != null">
+                article.classify_id = #{dto.classifyId}
+            </if>
+            <if test="dto.beginTime != null">
+                article.create_time &gt;= #{dto.beginTime}
+            </if>
+            <if test="dto.endTime != null">
+                article.create_time &lt;= #{dto.beginTime}
+            </if>
+        </where>
     </select>
 </mapper>

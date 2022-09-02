@@ -1,15 +1,11 @@
 package com.n0ts.blog.model.dto.article;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.n0ts.blog.model.dto.PageInfoDto;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
-import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * 获取文章列表参数
@@ -35,12 +31,9 @@ public class GetArticleListDto extends PageInfoDto {
     @ApiModelProperty("文章分类 ID")
     private Integer classifyId;
 
-    @ApiModelProperty("文章标签 ID（逗号分割）")
-    private String tagId;
-
     @ApiModelProperty("起始时间")
-    private LocalDateTime beginTime;
+    private Date beginTime;
 
     @ApiModelProperty("结束日期")
-    private LocalDateTime endTime;
+    private Date endTime;
 }

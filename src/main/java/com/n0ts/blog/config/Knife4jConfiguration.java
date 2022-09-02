@@ -1,5 +1,8 @@
 package com.n0ts.blog.config;
 
+import com.github.xiaoymin.knife4j.spring.annotations.EnableKnife4j;
+import com.github.xiaoymin.knife4j.spring.extension.OpenApiExtensionResolver;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import springfox.documentation.builders.ApiInfoBuilder;
@@ -12,7 +15,17 @@ import springfox.documentation.swagger2.annotations.EnableSwagger2WebMvc;
 
 @Configuration
 @EnableSwagger2WebMvc
+@EnableKnife4j
 public class Knife4jConfiguration {
+
+    /*引入Knife4j提供的扩展类*/
+    private final OpenApiExtensionResolver openApiExtensionResolver;
+
+    @Autowired
+    public Knife4jConfiguration(OpenApiExtensionResolver openApiExtensionResolver) {
+        this.openApiExtensionResolver = openApiExtensionResolver;
+    }
+
     @Bean
     public Docket manageApi() {
         return new Docket(DocumentationType.SWAGGER_2)
@@ -28,7 +41,8 @@ public class Knife4jConfiguration {
                 //这里指定Controller扫描包路径
                 .apis(RequestHandlerSelectors.basePackage("com.n0ts.blog.controller.manage"))
                 .paths(PathSelectors.any())
-                .build();
+                .build()
+                .extensions(openApiExtensionResolver.buildSettingExtensions());
     }
 
     @Bean
@@ -46,7 +60,8 @@ public class Knife4jConfiguration {
                 //这里指定Controller扫描包路径
                 .apis(RequestHandlerSelectors.basePackage("com.n0ts.blog.controller.pc"))
                 .paths(PathSelectors.any())
-                .build();
+                .build()
+                .extensions(openApiExtensionResolver.buildSettingExtensions());
     }
 
     @Bean
@@ -64,6 +79,7 @@ public class Knife4jConfiguration {
                 //这里指定Controller扫描包路径
                 .apis(RequestHandlerSelectors.basePackage("com.n0ts.blog.controller.test"))
                 .paths(PathSelectors.any())
-                .build();
+                .build()
+                .extensions(openApiExtensionResolver.buildSettingExtensions());
     }
 }
