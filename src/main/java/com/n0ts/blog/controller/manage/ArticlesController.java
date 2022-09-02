@@ -1,8 +1,10 @@
 package com.n0ts.blog.controller.manage;
 
+import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.article.AddArticleDto;
 import com.n0ts.blog.model.dto.article.GetArticleListDto;
+import com.n0ts.blog.model.vo.article.GetArticleListVo;
 import com.n0ts.blog.service.IArticlesService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -35,8 +37,14 @@ public class ArticlesController {
     }
 
     @GetMapping
-    @ApiOperation("获取文章列表")
+    @ApiOperation(value = "获取文章列表", response = GetArticleListVo.class)
     public ResponseResult getList(GetArticleListDto getArticleListDto) {
         return ResponseResult.PAGE(articlesService.getList(getArticleListDto));
     }
+
+    //@GetMapping("id")
+    //@ApiOperation("获取文章详情")
+    //public ResponseResult getArticle() {
+    //
+    //}
 }
