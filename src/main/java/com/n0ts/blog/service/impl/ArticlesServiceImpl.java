@@ -10,12 +10,12 @@ import com.n0ts.blog.mapper.ArticleMidTagMapper;
 import com.n0ts.blog.mapper.ArticleTagMapper;
 import com.n0ts.blog.model.dto.article.AddArticleDto;
 import com.n0ts.blog.model.dto.article.GetArticleListDto;
-import com.n0ts.blog.model.entity.ArticleClassify;
 import com.n0ts.blog.model.entity.ArticleMidTag;
 import com.n0ts.blog.model.entity.ArticleTag;
 import com.n0ts.blog.model.entity.Articles;
 import com.n0ts.blog.mapper.ArticlesMapper;
 import com.n0ts.blog.model.vo.article.GetArticleListVo;
+import com.n0ts.blog.model.vo.article.GetArticleVo;
 import com.n0ts.blog.service.IArticleMidTagService;
 import com.n0ts.blog.service.IArticlesService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -26,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * <p>
@@ -57,7 +56,7 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
         }
 
         Articles articles = BeanUtil.copyProperties(addArticleDto, Articles.class);
-        articles.setAuthor(UserContextHolder.getUserId());
+        articles.setAuthor(UserContextHolder.getId());
 
         articlesMapper.insert(articles);
 
@@ -92,5 +91,10 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
             record.setArticleTags(rMap.get(record.getId()));
         }
         return articles;
+    }
+
+    @Override
+    public GetArticleVo getArticle(Integer id) {
+        return articlesMapper.getArticle(id);
     }
 }

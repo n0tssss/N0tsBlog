@@ -6,6 +6,7 @@ import com.n0ts.blog.model.dto.article.GetArticleListDto;
 import com.n0ts.blog.model.entity.Articles;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.n0ts.blog.model.vo.article.GetArticleListVo;
+import com.n0ts.blog.model.vo.article.GetArticleVo;
 
 /**
  * <p>
@@ -20,4 +21,6 @@ public interface IArticlesService extends IService<Articles> {
     Integer add(AddArticleDto addArticleDto);
 
     IPage<GetArticleListVo> getList(GetArticleListDto getArticleListDto);
+
+    GetArticleVo getArticle(Integer id);
 }

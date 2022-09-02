@@ -44,4 +44,13 @@
             </if>
         </where>
     </select>
+    <select id="getArticle" resultType="com.n0ts.blog.model.vo.article.GetArticleVo">
+        SELECT article.*,
+               user.nick_name AS 'authorName',
+               classify.name  AS 'classifyName'
+        FROM articles article
+                 LEFT JOIN users user ON user.id = article.author
+                 LEFT JOIN article_classify classify ON classify.id = article.classify_id
+        WHERE article.id = #{id}
+    </select>
 </mapper>
