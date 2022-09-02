@@ -1,11 +1,9 @@
 package com.n0ts.blog.controller.test;
 
-import com.n0ts.blog.annotation.AdminAuthentication;
 import com.n0ts.blog.annotation.CloseAuthentication;
 import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.mapper.UsersMapper;
 import com.n0ts.blog.model.ResponseResult;
-import com.n0ts.blog.service.IUsersService;
 import com.n0ts.blog.utils.RedisUtil;
 import com.n0ts.blog.utils.UserContextHolder;
 import io.swagger.annotations.Api;
@@ -46,6 +44,6 @@ public class TestController {
     @GetMapping("me")
     @ApiOperation("获取当前用户信息")
     public ResponseResult getMe() {
-        return ResponseResult.OK(UserContextHolder.getUser());
+        return ResponseResult.OK(UserContextHolder.getInfo());
     }
 }

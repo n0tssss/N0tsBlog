@@ -22,7 +22,7 @@ public class UserContextHolder {
      *
      * @return 用户 id
      */
-    public static Integer getUserId() {
+    public static Integer getId() {
         TokenBo tokenBo = tokenVoThreadLocal.get();
         return tokenBo == null ? null : tokenBo.getId();
     }
@@ -31,7 +31,7 @@ public class UserContextHolder {
      * 获取当前请求的用户信息
      * @return 用户信息
      */
-    public static TokenBo getUser() {
+    public static TokenBo getInfo() {
         return tokenVoThreadLocal.get();
     }
 

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.stereotype.Controller;
 
 import javax.validation.Valid;
+import javax.websocket.server.PathParam;
 
 /**
  * <p>
@@ -42,9 +43,9 @@ public class ArticlesController {
         return ResponseResult.PAGE(articlesService.getList(getArticleListDto));
     }
 
-    //@GetMapping("id")
-    //@ApiOperation("获取文章详情")
-    //public ResponseResult getArticle() {
-    //
-    //}
+    @GetMapping("{id}")
+    @ApiOperation("获取文章详情")
+    public ResponseResult getArticle(@PathVariable Integer id) {
+        return ResponseResult.OK(articlesService.getArticle(id));
+    }
 }
