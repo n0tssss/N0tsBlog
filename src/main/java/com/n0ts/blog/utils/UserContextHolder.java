@@ -29,10 +29,19 @@ public class UserContextHolder {
 
     /**
      * 获取当前请求的用户信息
+     *
      * @return 用户信息
      */
     public static TokenBo getInfo() {
         return tokenVoThreadLocal.get();
+    }
+
+    /**
+     * 是否为管理员
+     * @return boolean
+     */
+    public static boolean isAdmin() {
+        return tokenVoThreadLocal.get().getRoleId().equals(1);
     }
 
     /**

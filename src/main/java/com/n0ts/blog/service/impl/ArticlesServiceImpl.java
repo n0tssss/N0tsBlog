@@ -8,8 +8,10 @@ import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.mapper.ArticleClassifyMapper;
 import com.n0ts.blog.mapper.ArticleMidTagMapper;
 import com.n0ts.blog.mapper.ArticleTagMapper;
+import com.n0ts.blog.model.bo.TokenBo;
 import com.n0ts.blog.model.dto.article.AddArticleDto;
 import com.n0ts.blog.model.dto.article.GetArticleListDto;
+import com.n0ts.blog.model.dto.article.UpdateArticleDto;
 import com.n0ts.blog.model.entity.ArticleMidTag;
 import com.n0ts.blog.model.entity.ArticleTag;
 import com.n0ts.blog.model.entity.Articles;
@@ -45,56 +47,113 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
     private final IArticleMidTagService iArticleMidTagService;
     private final ArticleMidTagMapper articleMidTagMapper;
 
-    @Override
-    public Integer add(AddArticleDto addArticleDto) {
-        if (ObjectUtil.isEmpty(articleClassifyMapper.selectById(addArticleDto.getClassifyId()))) {
+    private void articleCheck(Integer classifyId, List<Integer> tagId, String title) {
+        articleCheck(classifyId, tagId, title, null);
+    }
+
+    private void articleCheck(Integer classifyId, List<Integer> tagId, String title, Integer articleId) {
+        if (ObjectUtil.isEmpty(articleClassifyMapper.selectById(classifyId))) {
             throw new CustomException("分类不存在，请重新检查");
         }
         if (articleTagMapper.selectList(new LambdaQueryWrapper<ArticleTag>()
-                .in(ArticleTag::getId, addArticleDto.getTagId())).size() != addArticleDto.getTagId().size()) {
+                .in(ArticleTag::getId, tagId)).size() != tagId.size()) {
             throw new CustomException("部分标签不存在，请重新检查");
         }
+        LambdaQueryWrapper<Articles> articlesLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        articlesLambdaQueryWrapper.eq(Articles::getTitle, title);
+        if (ObjectUtil.isNotEmpty(articleId)) {
+            articlesLambdaQueryWrapper.ne(Articles::getId, articleId);
+        }
+        if (articlesMapper.exists(articlesLambdaQueryWrapper)) {
+            throw new CustomException("此标题已经存在，请换一个吧");
+        }
+    }
+
+    private void insertBatchArticleMidTag(List<Integer> tagIds, Integer articleId) {
+        List<ArticleMidTag> articleTags = new ArrayList<>();
+        for (Integer tagId : tagIds) {
+            articleTags.add(new ArticleMidTag(articleId, tagId));
+        }
+        iArticleMidTagService.saveBatch(articleTags);
+    }
+
+    @Override
+    public Integer addArticle(AddArticleDto addArticleDto) {
+        articleCheck(addArticleDto.getClassifyId(), addArticleDto.getTagId(), addArticleDto.getTitle());
 
         Articles articles = BeanUtil.copyProperties(addArticleDto, Articles.class);
         articles.setAuthor(UserContextHolder.getId());
 
         articlesMapper.insert(articles);
-
-        List<ArticleMidTag> articleTags = new ArrayList<>();
-        for (Integer tagId : addArticleDto.getTagId()) {
-            articleTags.add(new ArticleMidTag(articles.getId(), tagId));
-        }
-        iArticleMidTagService.saveBatch(articleTags);
+        insertBatchArticleMidTag(addArticleDto.getTagId(), articles.getId());
 
         return articles.getId();
     }
 
     @Override
     public IPage<GetArticleListVo> getList(GetArticleListDto getArticleListDto) {
+        TokenBo userInfo = UserContextHolder.getInfo();
+        if (!UserContextHolder.isAdmin()) {
+            getArticleListDto.setAuthor(userInfo.getId());
+        }
+
         IPage<GetArticleListVo> articles = articlesMapper.getList(getArticleListDto.createPage(), getArticleListDto);
         List<GetArticleListVo> records = articles.getRecords();
         List<Integer> articleIds = records.stream().map(GetArticleListVo::getId).collect(Collectors.toList());
         Map<Integer, List<GetArticleListVo.articleTag>> rMap = articleMidTagMapper
                 .getArticleTagListByArticleId(articleIds)
                 .stream()
-                .reduce(new HashMap<>(), (map, a) -> {
-                    map.compute(a.getArticleId(), (k, v) -> {
-                        if (v == null) {
-                            v = new ArrayList<>();
+                .reduce(new HashMap<>(), (map, obj) -> {
+                    map.compute(obj.getArticleId(), (key, value) -> {
+                        if (value == null) {
+                            value = new ArrayList<>();
                         }
-                        v.add(a);
-                        return v;
+                        value.add(obj);
+                        return value;
                     });
                     return map;
                 }, (x, y) -> x);
         for (GetArticleListVo record : records) {
             record.setArticleTags(rMap.get(record.getId()));
         }
+
         return articles;
     }
 
     @Override
     public GetArticleVo getArticle(Integer id) {
         return articlesMapper.getArticle(id);
+    }
+
+    @Override
+    public void updateArticle(UpdateArticleDto updateArticleDto) {
+        articleCheck(updateArticleDto.getClassifyId(),
+                updateArticleDto.getTagId(),
+                updateArticleDto.getTitle(),
+                updateArticleDto.getId());
+
+        Articles articles = BeanUtil.copyProperties(updateArticleDto, Articles.class);
+        LambdaQueryWrapper<Articles> articlesLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        articlesLambdaQueryWrapper.eq(Articles::getId, updateArticleDto.getId());
+        if (!UserContextHolder.isAdmin()) {
+            articlesLambdaQueryWrapper.eq(Articles::getAuthor, UserContextHolder.getId());
+        }
+        articlesMapper.update(articles, articlesLambdaQueryWrapper);
+
+        articleMidTagMapper.delete(new LambdaQueryWrapper<ArticleMidTag>().eq(ArticleMidTag::getArticleId, articles.getId()));
+        insertBatchArticleMidTag(updateArticleDto.getTagId(), articles.getId());
+    }
+
+    @Override
+    public void delArticle(List<Integer> articleIds) {
+        if (articleIds.size() == 0) {
+            throw new CustomException("要删除的文章告诉我了？");
+        }
+        LambdaQueryWrapper<Articles> articlesLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        articlesLambdaQueryWrapper.in(Articles::getId, articleIds);
+        if (!UserContextHolder.isAdmin()) {
+            articlesLambdaQueryWrapper.eq(Articles::getAuthor, UserContextHolder.getId());
+        }
+        articlesMapper.delete(articlesLambdaQueryWrapper);
     }
 }

@@ -3,10 +3,13 @@ package com.n0ts.blog.service;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.n0ts.blog.model.dto.article.AddArticleDto;
 import com.n0ts.blog.model.dto.article.GetArticleListDto;
+import com.n0ts.blog.model.dto.article.UpdateArticleDto;
 import com.n0ts.blog.model.entity.Articles;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.n0ts.blog.model.vo.article.GetArticleListVo;
 import com.n0ts.blog.model.vo.article.GetArticleVo;
+
+import java.util.List;
 
 /**
  * <p>
@@ -18,9 +21,13 @@ import com.n0ts.blog.model.vo.article.GetArticleVo;
  */
 public interface IArticlesService extends IService<Articles> {
 
-    Integer add(AddArticleDto addArticleDto);
+    Integer addArticle(AddArticleDto addArticleDto);
 
     IPage<GetArticleListVo> getList(GetArticleListDto getArticleListDto);
 
     GetArticleVo getArticle(Integer id);
+
+    void updateArticle(UpdateArticleDto updateArticleDto);
+
+    void delArticle(List<Integer> articleIds);
 }

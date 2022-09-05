@@ -1,19 +1,18 @@
 package com.n0ts.blog.controller.manage;
 
-import com.github.xiaoymin.knife4j.annotations.ApiOperationSupport;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.article.AddArticleDto;
 import com.n0ts.blog.model.dto.article.GetArticleListDto;
+import com.n0ts.blog.model.dto.article.UpdateArticleDto;
 import com.n0ts.blog.model.vo.article.GetArticleListVo;
 import com.n0ts.blog.service.IArticlesService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.stereotype.Controller;
 
 import javax.validation.Valid;
-import javax.websocket.server.PathParam;
+import java.util.List;
 
 /**
  * <p>
@@ -32,8 +31,8 @@ public class ArticlesController {
 
     @PostMapping
     @ApiOperation("发布文章")
-    public ResponseResult add(@Valid @RequestBody AddArticleDto addArticleDto) {
-        Integer id = articlesService.add(addArticleDto);
+    public ResponseResult addArticle(@Valid @RequestBody AddArticleDto addArticleDto) {
+        Integer id = articlesService.addArticle(addArticleDto);
         return ResponseResult.OK(id);
     }
 
@@ -47,5 +46,19 @@ public class ArticlesController {
     @ApiOperation("获取文章详情")
     public ResponseResult getArticle(@PathVariable Integer id) {
         return ResponseResult.OK(articlesService.getArticle(id));
+    }
+
+    @PutMapping
+    @ApiOperation("修改文章")
+    public ResponseResult updateArticle(@Valid @RequestBody UpdateArticleDto updateArticleDto) {
+        articlesService.updateArticle(updateArticleDto);
+        return ResponseResult.OK();
+    }
+
+    @DeleteMapping
+    @ApiOperation("删除文章")
+    public ResponseResult delArticle(@RequestBody List<Integer> articleIds) {
+        articlesService.delArticle(articleIds);
+        return ResponseResult.OK();
     }
 }
