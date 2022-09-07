@@ -58,5 +58,10 @@ public class Comments implements Serializable {
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createTime;
 
+    @ApiModelProperty("审核是否通过")
+    private Boolean examine;
+
+    @ApiModelProperty("文章内置顶")
+    private Boolean top;
 
 }

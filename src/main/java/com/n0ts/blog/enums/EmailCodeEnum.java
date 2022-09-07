@@ -10,8 +10,8 @@ import java.util.Optional;
 @AllArgsConstructor
 @NoArgsConstructor
 public enum EmailCodeEnum {
-    REGISTER(1, "注册", "register-"),
-    RETRIEVE_PASSWORD(2, "找回密码", "retrieve-");
+    REGISTER(1, "注册", "register:"),
+    RETRIEVE_PASSWORD(2, "找回密码", "retrieve:");
 
     /**
      * 类型
