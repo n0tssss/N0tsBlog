@@ -1,5 +1,6 @@
 package com.n0ts.blog.controller.test;
 
+import cn.hutool.core.net.Ipv4Util;
 import com.n0ts.blog.annotation.CloseAuthentication;
 import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.mapper.UsersMapper;
@@ -10,8 +11,15 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+import javax.servlet.http.HttpServletRequest;
+import java.util.Map;
 
 @RestController
 @RequestMapping("api/test")
@@ -45,5 +53,15 @@ public class TestController {
     @ApiOperation("获取当前用户信息")
     public ResponseResult getMe() {
         return ResponseResult.OK(UserContextHolder.getInfo());
+    }
+
+    @GetMapping("ip")
+    @ApiOperation("ip 信息获取")
+    @CloseAuthentication
+    public ResponseResult getIP(@RequestHeader Map<String, String> heads) {
+        ServletRequestAttributes requestAttributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        HttpServletRequest request = requestAttributes.getRequest();
+        System.out.println("request.getRemoteHost() = " + request.getRemoteHost());
+        return ResponseResult.OK(heads.get("user-agent"));
     }
 }

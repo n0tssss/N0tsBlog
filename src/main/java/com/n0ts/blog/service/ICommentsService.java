@@ -1,5 +1,6 @@
 package com.n0ts.blog.service;
 
+import com.n0ts.blog.model.dto.comment.AddCommentDto;
 import com.n0ts.blog.model.entity.Comments;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -13,4 +14,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface ICommentsService extends IService<Comments> {
 
+    void add(AddCommentDto addCommentDto, String agent);
 }

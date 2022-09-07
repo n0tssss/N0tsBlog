@@ -1,7 +1,12 @@
 package com.n0ts.blog.controller.manage;
 
+import com.n0ts.blog.model.ResponseResult;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * <p>
@@ -11,8 +16,9 @@ import org.springframework.stereotype.Controller;
  * @author N0ts
  * @since 2022-07-03
  */
-@Controller
-@RequestMapping("/comments")
+@Api(tags = "评论")
+@RestController
+@RequestMapping("/api/manage/comment")
+@RequiredArgsConstructor
 public class CommentsController {
-
 }

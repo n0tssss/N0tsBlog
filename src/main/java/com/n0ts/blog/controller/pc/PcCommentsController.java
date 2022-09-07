@@ -1,0 +1,37 @@
+package com.n0ts.blog.controller.pc;
+
+import com.n0ts.blog.annotation.CloseAuthentication;
+import com.n0ts.blog.model.ResponseResult;
+import com.n0ts.blog.model.dto.comment.AddCommentDto;
+import com.n0ts.blog.service.ICommentsService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
+import java.util.Map;
+
+/**
+ * <p>
+ * 评论 前端控制器
+ * </p>
+ *
+ * @author N0ts
+ * @since 2022-07-03
+ */
+@Api(tags = "评论")
+@RestController
+@RequestMapping("/api/pc/comment")
+@RequiredArgsConstructor
+public class PcCommentsController {
+    private final ICommentsService commentsService;
+
+    @PostMapping
+    @ApiOperation("给文章评论")
+    @CloseAuthentication
+    public ResponseResult add(@Valid @RequestBody AddCommentDto addCommentDto, @RequestHeader Map<String, String> heads) {
+        commentsService.add(addCommentDto, heads.get("user-agent"));
+        return ResponseResult.OK();
+    }
+}
