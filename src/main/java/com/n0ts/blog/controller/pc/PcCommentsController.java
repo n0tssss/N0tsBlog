@@ -3,6 +3,7 @@ package com.n0ts.blog.controller.pc;
 import com.n0ts.blog.annotation.CloseAuthentication;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.comment.AddCommentDto;
+import com.n0ts.blog.model.dto.comment.GetArticleCommentsDto;
 import com.n0ts.blog.service.ICommentsService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -33,5 +34,12 @@ public class PcCommentsController {
     public ResponseResult add(@Valid @RequestBody AddCommentDto addCommentDto, @RequestHeader Map<String, String> heads) {
         commentsService.add(addCommentDto, heads.get("user-agent"));
         return ResponseResult.OK();
+    }
+
+    @GetMapping
+    @ApiOperation("获取文章下评论")
+    @CloseAuthentication
+    public ResponseResult getArticleComments(@Valid GetArticleCommentsDto getArticleCommentsDto) {
+        return ResponseResult.PAGE(commentsService.getArticleComments(getArticleCommentsDto));
     }
 }
