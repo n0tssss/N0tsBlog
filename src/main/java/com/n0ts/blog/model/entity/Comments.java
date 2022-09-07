@@ -39,8 +39,20 @@ public class Comments implements Serializable {
     @ApiModelProperty("评论内容")
     private String content;
 
-    @ApiModelProperty("用户 ID")
-    private Integer userId;
+    @ApiModelProperty("访客名称")
+    private String nickName;
+
+    @ApiModelProperty("访客邮箱")
+    private String email;
+
+    @ApiModelProperty("访客网站地址")
+    private String url;
+
+    @ApiModelProperty("访客 ip")
+    private String ip;
+
+    @ApiModelProperty("访客设备信息")
+    private String agent;
 
     @ApiModelProperty("评论时间")
     @TableField(fill = FieldFill.INSERT)

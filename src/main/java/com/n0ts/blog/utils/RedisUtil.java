@@ -1,5 +1,6 @@
 package com.n0ts.blog.utils;
 
+import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
@@ -24,6 +25,12 @@ public class RedisUtil {
         redisTemplate.opsForValue().set(key, value, time, TimeUnit.MINUTES);
     }
 
+    public Long increment(String key, Long value, Long time) {
+        Long increment = redisTemplate.opsForValue().increment(key, value);
+        redisTemplate.expire(key, time, TimeUnit.MINUTES);
+        return increment;
+    }
+
     /**
      * 获取 String Redis
      * @param key key
@@ -39,5 +46,14 @@ public class RedisUtil {
      */
     public void delete(String key) {
         redisTemplate.delete(key);
+    }
+
+    /**
+     * key 是否存在
+     * @param key
+     * @return
+     */
+    public boolean exist(String key) {
+        return StrUtil.isNotBlank(redisTemplate.opsForValue().get(key));
     }
 }
