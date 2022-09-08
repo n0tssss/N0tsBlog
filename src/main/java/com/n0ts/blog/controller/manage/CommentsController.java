@@ -30,4 +30,5 @@ public class CommentsController {
     @ApiOperation("获取评论列表")
     public ResponseResult getList(GetCommentListDto getCommentListDto) {
         return ResponseResult.PAGE(commentsService.getList(getCommentListDto));
+    }
 }
