@@ -2,9 +2,11 @@ package com.n0ts.blog.mapper;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.n0ts.blog.model.dto.comment.GetArticleCommentsDto;
+import com.n0ts.blog.model.dto.comment.GetCommentListDto;
 import com.n0ts.blog.model.entity.Comments;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.n0ts.blog.model.vo.comments.GetArticleCommentsVo;
+import com.n0ts.blog.model.vo.comments.GetCommentListVo;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -20,4 +22,6 @@ import java.util.List;
 public interface CommentsMapper extends BaseMapper<Comments> {
 
     IPage<GetArticleCommentsVo> getArticleComments(IPage<Comments> page, @Param("dto") GetArticleCommentsDto getArticleCommentsDto);
+
+    IPage<GetCommentListVo> getList(IPage<Comments> page, @Param("dto") GetCommentListDto getCommentListDto);
 }

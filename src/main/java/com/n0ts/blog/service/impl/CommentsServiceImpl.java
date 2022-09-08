@@ -1,20 +1,26 @@
 package com.n0ts.blog.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.mail.MailUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.mapper.ArticlesMapper;
+import com.n0ts.blog.mapper.UsersMapper;
 import com.n0ts.blog.model.dto.comment.AddCommentDto;
 import com.n0ts.blog.model.dto.comment.GetArticleCommentsDto;
+import com.n0ts.blog.model.dto.comment.GetCommentListDto;
 import com.n0ts.blog.model.entity.Articles;
 import com.n0ts.blog.model.entity.Comments;
 import com.n0ts.blog.mapper.CommentsMapper;
+import com.n0ts.blog.model.entity.Users;
 import com.n0ts.blog.model.vo.comments.GetArticleCommentsVo;
+import com.n0ts.blog.model.vo.comments.GetCommentListVo;
 import com.n0ts.blog.service.ICommentsService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.n0ts.blog.utils.BlogConfigUtil;
 import com.n0ts.blog.utils.GuestUtil;
 import com.n0ts.blog.utils.RedisUtil;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +32,8 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -42,9 +50,21 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
     private final RedisUtil redisUtil;
     private final CommentsMapper commentsMapper;
     private final ArticlesMapper articlesMapper;
+    private final UsersMapper usersMapper;
 
-    private void newCommentNotice(String mail, String content) {
-        MailUtil.send(mail, "N0ts Blog 新评论", StrUtil.format(""), false);
+    private void newCommentNotice(Comments comments, Integer articleId) {
+        Articles articles = articlesMapper.selectById(articleId);
+        Users users = usersMapper.selectById(articles.getAuthor());
+        MailUtil.send(users.getEmail(), StrUtil.format("[{}] 新评论：《{}》", BlogConfigUtil.get("blog_name").getValue(), articles.getTitle()),
+                StrUtil.format("您的文章《{}》有新评论\n评论者：{}（IP地址：{}）\n邮箱：{}\nURL：{}\n内容：\n{}\n\n查看：{}\n管理：{}",
+                        articles.getTitle(),
+                        comments.getNickName(),
+                        comments.getIp(),
+                        comments.getEmail(),
+                        comments.getUrl(),
+                        comments.getContent(),
+                        "https://n0ts/" + articleId,
+                        "https://n0ts/" + articleId), false);
     }
 
     @Override
@@ -52,7 +72,7 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
         String ip = GuestUtil.getIp();
         Long increment = redisUtil.increment("comment-limit:" + ip, 1L, 3L);
         // 三分钟内大于十次评论
-        if (increment > 10) {
+        if (increment > 5) {
             throw new CustomException("您的评论太快啦，稍后再来评论吧~");
         }
 
@@ -65,15 +85,22 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
         Comments comments = BeanUtil.copyProperties(addCommentDto, Comments.class);
         comments.setIp(ip);
         comments.setAgent(((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest().getHeader("user-agent"));
+        // QQ 邮箱获取头像
+        Pattern p = Pattern.compile("(\\d+)@qq.com");
+        Matcher matcher = p.matcher(addCommentDto.getEmail());
+        if (matcher.find()) {
+            comments.setHeadImage(StrUtil.format("https://q1.qlogo.cn/g?b=qq&nk={}&s=640", matcher.group(1)));
+        }
 
         // 如果原先有过评论则无需审核
         if (commentsMapper.exists(new LambdaQueryWrapper<Comments>()
                 .eq(Comments::getNickName, addCommentDto.getNickName())
                 .eq(Comments::getUrl, addCommentDto.getUrl())
-                .eq(Comments::getEmail, addCommentDto.getEmail()))) {
+                .eq(Comments::getEmail, addCommentDto.getEmail())
+                .eq(Comments::getExamine, true))) {
             comments.setExamine(true);
         } else {
-            newCommentNotice(addCommentDto.getEmail(), addCommentDto.getContent());
+            newCommentNotice(comments, addCommentDto.getArticleId());
         }
 
         commentsMapper.insert(comments);
@@ -98,5 +125,10 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
             commentsIPageRecord.setChildren(childrenCommentMap.get(commentsIPageRecord.getId()));
         }
         return articleComments;
+    }
+
+    @Override
+    public IPage<GetCommentListVo> getList(GetCommentListDto getCommentListDto) {
+        return commentsMapper.getList(getCommentListDto.createPage(), getCommentListDto);
     }
 }
