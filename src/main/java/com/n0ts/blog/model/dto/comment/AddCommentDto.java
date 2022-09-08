@@ -4,6 +4,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
@@ -32,6 +33,7 @@ public class AddCommentDto {
     private String nickName;
 
     @ApiModelProperty(value = "访客邮箱", required = true, example = "nutssss@qq.com")
+    @Email(message = "邮箱格式有误")
     @NotBlank(message = "访客邮箱不能为空")
     private String email;
 

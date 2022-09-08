@@ -8,4 +8,36 @@
         WHERE article_id = #{dto.articleId}
           AND comment_id = 0
     </select>
+    <select id="getList" resultType="com.n0ts.blog.model.vo.comments.GetCommentListVo">
+        SELECT *, articles.title AS 'articleTitle'
+        FROM comments
+        LEFT JOIN articles ON articles.id = comments.article_id
+        ORDER BY comments.id DESC
+        <where>
+            <if test="dto.id != null">
+                comments.id = #{dto.id}
+            </if>
+            <if test="dto.articleId != null">
+                comments.article_id = #{dto.articleId}
+            </if>
+            <if test="dto.content != null and dto.content != ''">
+                comments.content LIKE CONCAT('%', #{dto.content}, '%')
+            </if>
+            <if test="dto.nickName != null and dto.nickName != ''">
+                comments.nick_name LIKE CONCAT('%', #{dto.nickName}, '%')
+            </if>
+            <if test="dto.email != null and dto.email != ''">
+                comments.email LIKE CONCAT('%', #{dto.email}, '%')
+            </if>
+            <if test="dto.url != null and dto.url != ''">
+                comments.url LIKE CONCAT('%', #{dto.url}, '%')
+            </if>
+            <if test="dto.examine != null">
+                comments.examine = #{dto.examine}
+            </if>
+            <if test="dto.top != null">
+                comments.top = #{dto.top}
+            </if>
+        </where>
+    </select>
 </mapper>

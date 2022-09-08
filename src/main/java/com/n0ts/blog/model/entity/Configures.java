@@ -30,6 +30,9 @@ public class Configures implements Serializable {
     @ApiModelProperty("配置名字")
     private String name;
 
+    @ApiModelProperty("介绍")
+    private String introduce;
+
     @ApiModelProperty("配置内容")
     private String value;
 

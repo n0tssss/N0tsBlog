@@ -21,6 +21,7 @@ import com.n0ts.blog.model.entity.Users;
 import com.n0ts.blog.mapper.UsersMapper;
 import com.n0ts.blog.service.IUsersService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.n0ts.blog.utils.BlogConfigUtil;
 import com.n0ts.blog.utils.RedisUtil;
 import com.n0ts.blog.utils.TokenUtil;
 import lombok.RequiredArgsConstructor;
@@ -63,8 +64,8 @@ public class UsersServiceImpl extends ServiceImpl<UsersMapper, Users> implements
     public void getCode(GetCodeDto getCodeDto) {
         EmailCodeEnum key = EmailCodeEnum.getKey(getCodeDto.getType());
         String code = RandomUtil.randomString(6);
-        MailUtil.send(getCodeDto.getEmail(), "N0ts Blog 验证码 - " + key.getName(), StrUtil.format(
-                "您的验证码为：{}，十分钟内有效，请勿泄露出去昂~", code), false);
+        MailUtil.send(getCodeDto.getEmail(), StrUtil.format("{} 验证码 - {}", BlogConfigUtil.get("blog_name").getValue(), key.getName()),
+                StrUtil.format("您的验证码为：{}，十分钟内有效，请勿泄露出去昂~", code), false);
         redisUtil.set(key.getKey() + getCodeDto.getEmail(), code, 10L);
     }
 
