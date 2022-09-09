@@ -39,6 +39,9 @@ public class Comments implements Serializable {
     @ApiModelProperty("评论内容")
     private String content;
 
+    @ApiModelProperty("评论用户 ID")
+    private Integer userId;
+
     @ApiModelProperty("访客名称")
     private String nickName;
 

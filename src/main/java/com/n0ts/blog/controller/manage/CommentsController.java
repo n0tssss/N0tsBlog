@@ -6,11 +6,8 @@ import com.n0ts.blog.service.ICommentsService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.RestController;
 
 /**
  * <p>
@@ -30,5 +27,12 @@ public class CommentsController {
     @ApiOperation("获取评论列表")
     public ResponseResult getList(GetCommentListDto getCommentListDto) {
         return ResponseResult.PAGE(commentsService.getList(getCommentListDto));
+    }
+
+    @PutMapping
+    @ApiOperation("修改评论")
+    public ResponseResult updateById() {
+
+        return ResponseResult.OK();
     }
 }
