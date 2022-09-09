@@ -6,29 +6,32 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.extra.mail.MailUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.mapper.ArticlesMapper;
+import com.n0ts.blog.mapper.CommentsMapper;
 import com.n0ts.blog.mapper.UsersMapper;
+import com.n0ts.blog.model.bo.TokenBo;
 import com.n0ts.blog.model.dto.comment.AddCommentDto;
 import com.n0ts.blog.model.dto.comment.GetArticleCommentsDto;
 import com.n0ts.blog.model.dto.comment.GetCommentListDto;
+import com.n0ts.blog.model.dto.comment.UpdateCommentDto;
 import com.n0ts.blog.model.entity.Articles;
 import com.n0ts.blog.model.entity.Comments;
-import com.n0ts.blog.mapper.CommentsMapper;
 import com.n0ts.blog.model.entity.Users;
 import com.n0ts.blog.model.vo.comments.GetArticleCommentsVo;
 import com.n0ts.blog.model.vo.comments.GetCommentListVo;
 import com.n0ts.blog.service.ICommentsService;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.n0ts.blog.utils.BlogConfigUtil;
 import com.n0ts.blog.utils.GuestUtil;
 import com.n0ts.blog.utils.RedisUtil;
+import com.n0ts.blog.utils.UserContextHolder;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -67,6 +70,15 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
                         "https://n0ts/" + articleId), false);
     }
 
+    /**
+     * 不是管理员则返回 userID
+     * @return userID
+     */
+    @Nullable
+    private static Integer getNoAdminUserId() {
+        return UserContextHolder.isAdmin() ? null : UserContextHolder.getId();
+    }
+
     @Override
     public void add(AddCommentDto addCommentDto, String agent) {
         String ip = GuestUtil.getIp();
@@ -85,6 +97,7 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
         Comments comments = BeanUtil.copyProperties(addCommentDto, Comments.class);
         comments.setIp(ip);
         comments.setAgent(((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest().getHeader("user-agent"));
+        comments.setUserId(UserContextHolder.getId());
         // QQ 邮箱获取头像
         Pattern p = Pattern.compile("(\\d+)@qq.com");
         Matcher matcher = p.matcher(addCommentDto.getEmail());
@@ -110,6 +123,9 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
     public IPage<GetArticleCommentsVo> getArticleComments(GetArticleCommentsDto getArticleCommentsDto) {
         IPage<GetArticleCommentsVo> articleComments = commentsMapper.getArticleComments(getArticleCommentsDto.createPage(), getArticleCommentsDto);
         List<GetArticleCommentsVo> commentsIPageRecords = articleComments.getRecords();
+        if (commentsIPageRecords.size() == 0) {
+            return articleComments;
+        }
         List<Integer> commentIds = commentsIPageRecords.stream().map(GetArticleCommentsVo::getId).collect(Collectors.toList());
         List<Comments> childrenComment = commentsMapper.selectList(new LambdaQueryWrapper<Comments>().in(Comments::getCommentId, commentIds));
         HashMap<Integer, List<GetArticleCommentsVo.children>> childrenCommentMap = childrenComment.stream().reduce(new HashMap<>(), (map, obj) -> {
@@ -129,6 +145,33 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
 
     @Override
     public IPage<GetCommentListVo> getList(GetCommentListDto getCommentListDto) {
-        return commentsMapper.getList(getCommentListDto.createPage(), getCommentListDto);
+        Integer userId = getNoAdminUserId();
+        return commentsMapper.getList(getCommentListDto.createPage(), getCommentListDto, userId);
+    }
+
+    @Override
+    public void updateCommentById(UpdateCommentDto updateCommentDto) {
+        LambdaQueryWrapper<Comments> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Comments::getId, updateCommentDto.getId());
+        Integer userId = getNoAdminUserId();
+        // 如果不是管理员则只能修改自己的评论
+        if (ObjectUtil.isNotEmpty(userId)) {
+            wrapper.eq(Comments::getUserId, userId);
+        }
+        commentsMapper.update(BeanUtil.copyProperties(updateCommentDto, Comments.class), wrapper);
+    }
+
+    @Override
+    public void deleteCommentById(Integer commentId) {
+        TokenBo tokenBo = UserContextHolder.getInfo();
+        LambdaQueryWrapper<Comments> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Comments::getId, commentId);
+        // 如果不是管理员则只能操作自己的评论
+        if (tokenBo.getRoleId() != 1) {
+            wrapper.eq(Comments::getUserId, tokenBo.getId());
+        }
+        if (commentsMapper.delete(wrapper) > 0) {
+            commentsMapper.delete(new LambdaQueryWrapper<Comments>().eq(Comments::getCommentId, commentId));
+        }
     }
 }

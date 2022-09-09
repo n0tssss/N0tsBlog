@@ -7,12 +7,12 @@
         FROM comments
         WHERE article_id = #{dto.articleId}
           AND comment_id = 0
+        ORDER BY id DESC
     </select>
     <select id="getList" resultType="com.n0ts.blog.model.vo.comments.GetCommentListVo">
         SELECT *, articles.title AS 'articleTitle'
         FROM comments
         LEFT JOIN articles ON articles.id = comments.article_id
-        ORDER BY comments.id DESC
         <where>
             <if test="dto.id != null">
                 comments.id = #{dto.id}
@@ -38,6 +38,10 @@
             <if test="dto.top != null">
                 comments.top = #{dto.top}
             </if>
+            <if test="userId != null">
+                comments.user_id = #{userId}
+            </if>
         </where>
+        ORDER BY comments.id DESC
     </select>
 </mapper>

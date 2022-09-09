@@ -29,25 +29,26 @@ public class AuthenticationHandler implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        String token = request.getHeader("token");
+
         // 是否不需要验证 token
         if (!(handler instanceof HandlerMethod)) return true;
         if (((HandlerMethod) handler).getMethodAnnotation(CloseAuthentication.class) != null) {
+            // 传入 token 则查询信息存储
+            if (StrUtil.isNotBlank(token)) {
+                TokenBo tokenBo = redisExistTokenGetTokenBo(token);
+                UserContextHolder.set(tokenBo);
+            }
             return true;
         }
 
         // 是否传入 token
-        String token = request.getHeader("token");
         if (StrUtil.isBlank(token)) {
             throw new CustomException("登陆一下先？");
         }
 
         // Redis 是否存在 token
-        String tokenResult = redisUtil.get("token-" + token);
-        if (StrUtil.isBlank(tokenResult)) {
-            throw new CustomException("身份已过期，重新登录一下吧~");
-        }
-
-        TokenBo tokenBo = JSON.parseObject(tokenResult, TokenBo.class);
+        TokenBo tokenBo = redisExistTokenGetTokenBo(token);
 
         // 是否为站长
         if (((HandlerMethod) handler).getMethodAnnotation(MasterAuthentication.class) != null &&
@@ -65,6 +66,16 @@ public class AuthenticationHandler implements HandlerInterceptor {
         UserContextHolder.set(tokenBo);
 
         return true;
+    }
+
+    private TokenBo redisExistTokenGetTokenBo(String token) {
+        String tokenResult = redisUtil.get("token-" + token);
+        if (StrUtil.isBlank(tokenResult)) {
+            throw new CustomException("身份已过期，重新登录一下吧~");
+        }
+
+        TokenBo tokenBo = JSON.parseObject(tokenResult, TokenBo.class);
+        return tokenBo;
     }
 
     @Override

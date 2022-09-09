@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.n0ts.blog.model.dto.comment.AddCommentDto;
 import com.n0ts.blog.model.dto.comment.GetArticleCommentsDto;
 import com.n0ts.blog.model.dto.comment.GetCommentListDto;
+import com.n0ts.blog.model.dto.comment.UpdateCommentDto;
 import com.n0ts.blog.model.entity.Comments;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.n0ts.blog.model.vo.comments.GetArticleCommentsVo;
@@ -24,4 +25,8 @@ public interface ICommentsService extends IService<Comments> {
     IPage<GetArticleCommentsVo> getArticleComments(GetArticleCommentsDto getArticleCommentsDto);
 
     IPage<GetCommentListVo> getList(GetCommentListDto getCommentListDto);
+
+    void updateCommentById(UpdateCommentDto updateCommentDto);
+
+    void deleteCommentById(Integer commentId);
 }
