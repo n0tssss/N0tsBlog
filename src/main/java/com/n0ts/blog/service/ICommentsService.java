@@ -29,4 +29,6 @@ public interface ICommentsService extends IService<Comments> {
     void updateCommentById(UpdateCommentDto updateCommentDto);
 
     void deleteCommentById(Integer commentId);
+
+    void approvedComment(Integer commentId);
 }

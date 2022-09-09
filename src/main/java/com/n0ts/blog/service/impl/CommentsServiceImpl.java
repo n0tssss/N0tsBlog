@@ -7,6 +7,7 @@ import cn.hutool.extra.mail.MailUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.n0ts.blog.enums.ResponseStatusEnum;
 import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.mapper.ArticlesMapper;
 import com.n0ts.blog.mapper.CommentsMapper;
@@ -172,6 +173,18 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
         }
         if (commentsMapper.delete(wrapper) > 0) {
             commentsMapper.delete(new LambdaQueryWrapper<Comments>().eq(Comments::getCommentId, commentId));
+        }
+    }
+
+    @Override
+    public void approvedComment(Integer commentId) {
+        TokenBo tokenBo = UserContextHolder.getInfo();
+        Comments comments = commentsMapper.selectById(commentId);
+        if (ObjectUtil.isEmpty(comments)) {
+            throw new CustomException("此评论不存在");
+        }
+        if (!articlesMapper.selectById(comments.getArticleId()).getAuthor().equals(tokenBo.getId())) {
+            throw new CustomException("此文章不是你的，没有权限审核", ResponseStatusEnum.UNAUTHORIZED);
         }
     }
 }
