@@ -2,12 +2,14 @@ package com.n0ts.blog.controller.manage;
 
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.comment.GetCommentListDto;
+import com.n0ts.blog.model.dto.comment.UpdateCommentDto;
 import com.n0ts.blog.service.ICommentsService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.stereotype.Controller;
+
+import javax.validation.Valid;
 
 /**
  * <p>
@@ -31,8 +33,15 @@ public class CommentsController {
 
     @PutMapping
     @ApiOperation("修改评论")
-    public ResponseResult updateById() {
+    public ResponseResult updateCommentById(@Valid @RequestBody UpdateCommentDto updateCommentDto) {
+        commentsService.updateCommentById(updateCommentDto);
+        return ResponseResult.OK();
+    }
 
+    @DeleteMapping("{commentId}")
+    @ApiOperation("删除评论")
+    public ResponseResult deleteCommentById(@PathVariable Integer commentId) {
+        commentsService.deleteCommentById(commentId);
         return ResponseResult.OK();
     }
 }
