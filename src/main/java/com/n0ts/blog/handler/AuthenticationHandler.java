@@ -34,11 +34,6 @@ public class AuthenticationHandler implements HandlerInterceptor {
         // 是否不需要验证 token
         if (!(handler instanceof HandlerMethod)) return true;
         if (((HandlerMethod) handler).getMethodAnnotation(CloseAuthentication.class) != null) {
-            // 传入 token 则查询信息存储
-            if (StrUtil.isNotBlank(token)) {
-                TokenBo tokenBo = redisExistTokenGetTokenBo(token);
-                UserContextHolder.set(tokenBo);
-            }
             return true;
         }
 
@@ -68,8 +63,13 @@ public class AuthenticationHandler implements HandlerInterceptor {
         return true;
     }
 
+    /**
+     * Redis 是否存在 Token，存在返回用户信息
+     * @param token token
+     * @return 用户信息
+     */
     private TokenBo redisExistTokenGetTokenBo(String token) {
-        String tokenResult = redisUtil.get("token-" + token);
+        String tokenResult = redisUtil.get("token:" + token);
         if (StrUtil.isBlank(tokenResult)) {
             throw new CustomException("身份已过期，重新登录一下吧~");
         }
