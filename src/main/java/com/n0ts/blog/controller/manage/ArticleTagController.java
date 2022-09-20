@@ -1,6 +1,7 @@
 package com.n0ts.blog.controller.manage;
 
 import com.n0ts.blog.annotation.AdminAuthentication;
+import com.n0ts.blog.annotation.OpenLog;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.article.tag.AddArticleTagDto;
 import com.n0ts.blog.model.dto.article.tag.GetArticleTagListDto;
@@ -32,6 +33,7 @@ public class ArticleTagController {
     @PostMapping
     @ApiOperation("新增文章标签")
     @AdminAuthentication
+    @OpenLog
     public ResponseResult addArticleTag(@RequestBody @Valid AddArticleTagDto addArticleTagDto) {
         iArticleTagService.addArticleTag(addArticleTagDto);
         return ResponseResult.OK();
@@ -47,6 +49,7 @@ public class ArticleTagController {
     @PutMapping
     @ApiOperation("修改文章标签")
     @AdminAuthentication
+    @OpenLog
     public ResponseResult updateArticleTag(@Valid @RequestBody UpdateArticleTagDto updateArticleTagDto) {
         iArticleTagService.updateArticleTag(updateArticleTagDto);
         return ResponseResult.OK();
@@ -55,6 +58,7 @@ public class ArticleTagController {
     @DeleteMapping
     @ApiOperation("删除文章标签")
     @AdminAuthentication
+    @OpenLog
     public ResponseResult deleteBatchArticleTag(@Valid @RequestBody List<Integer> ids) {
         iArticleTagService.deleteBatchArticleTag(ids);
         return ResponseResult.OK();

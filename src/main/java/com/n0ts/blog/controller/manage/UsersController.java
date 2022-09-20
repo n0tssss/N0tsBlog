@@ -1,6 +1,7 @@
 package com.n0ts.blog.controller.manage;
 
 import com.n0ts.blog.annotation.CloseAuthentication;
+import com.n0ts.blog.annotation.OpenLog;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.user.ForgetDto;
 import com.n0ts.blog.model.dto.user.GetCodeDto;
@@ -57,6 +58,7 @@ public class UsersController {
     @PostMapping("forget")
     @ApiOperation("找回密码")
     @CloseAuthentication
+    @OpenLog
     public ResponseResult forgetPassword(@Valid @RequestBody ForgetDto forgetDto) {
         iUsersService.forget(forgetDto);
         return ResponseResult.OK();
