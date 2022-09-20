@@ -1,6 +1,7 @@
 package com.n0ts.blog.controller.manage;
 
 import com.n0ts.blog.annotation.AdminAuthentication;
+import com.n0ts.blog.annotation.OpenLog;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.comment.GetCommentListDto;
 import com.n0ts.blog.model.dto.comment.UpdateCommentDto;
@@ -34,6 +35,7 @@ public class CommentsController {
 
     @PutMapping
     @ApiOperation("修改评论")
+    @OpenLog
     public ResponseResult updateCommentById(@Valid @RequestBody UpdateCommentDto updateCommentDto) {
         commentsService.updateCommentById(updateCommentDto);
         return ResponseResult.OK();
@@ -41,6 +43,7 @@ public class CommentsController {
 
     @DeleteMapping("{commentId}")
     @ApiOperation("删除评论")
+    @OpenLog
     public ResponseResult deleteCommentById(@PathVariable Integer commentId) {
         commentsService.deleteCommentById(commentId);
         return ResponseResult.OK();
@@ -49,6 +52,7 @@ public class CommentsController {
     @PutMapping("{commentId}")
     @ApiOperation("审核通过")
     @AdminAuthentication
+    @OpenLog
     public ResponseResult approvedComment(@PathVariable Integer commentId) {
         commentsService.approvedComment(commentId);
         return ResponseResult.OK();

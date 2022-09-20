@@ -1,5 +1,6 @@
 package com.n0ts.blog.controller.manage;
 
+import com.n0ts.blog.annotation.OpenLog;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.article.AddArticleDto;
 import com.n0ts.blog.model.dto.article.GetArticleListDto;
@@ -31,6 +32,7 @@ public class ArticlesController {
 
     @PostMapping
     @ApiOperation("发布文章")
+    @OpenLog
     public ResponseResult addArticle(@Valid @RequestBody AddArticleDto addArticleDto) {
         Integer id = articlesService.addArticle(addArticleDto);
         return ResponseResult.OK(id);
@@ -50,6 +52,7 @@ public class ArticlesController {
 
     @PutMapping
     @ApiOperation("修改文章")
+    @OpenLog
     public ResponseResult updateArticle(@Valid @RequestBody UpdateArticleDto updateArticleDto) {
         articlesService.updateArticle(updateArticleDto);
         return ResponseResult.OK();
@@ -57,6 +60,7 @@ public class ArticlesController {
 
     @DeleteMapping
     @ApiOperation("删除文章")
+    @OpenLog
     public ResponseResult delArticle(@RequestBody List<Integer> articleIds) {
         articlesService.delArticle(articleIds);
         return ResponseResult.OK();

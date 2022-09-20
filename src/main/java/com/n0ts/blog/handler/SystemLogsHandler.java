@@ -1,6 +1,10 @@
 package com.n0ts.blog.handler;
 
 import cn.hutool.core.util.ObjectUtil;
+import com.n0ts.blog.annotation.CloseAuthentication;
+import com.n0ts.blog.annotation.OpenLog;
+import com.n0ts.blog.mapper.LogsMapper;
+import com.n0ts.blog.model.entity.Logs;
 import com.n0ts.blog.utils.UserContextHolder;
 import com.n0ts.blog.wrapper.RequestWrapper;
 import io.swagger.annotations.Api;
@@ -28,11 +32,17 @@ import java.util.Objects;
  * @date 2022/09/19 16:44
  **/
 @Component
+@RequiredArgsConstructor
 public class SystemLogsHandler implements HandlerInterceptor {
+    private final LogsMapper logsMapper;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        String method = request.getMethod();
+        if (!(handler instanceof HandlerMethod)) return true;
+        if (((HandlerMethod) handler).getMethodAnnotation(OpenLog.class) == null) {
+            return true;
+        }
+
         //if (method.equals("GET")) return true;
         HandlerMethod handlerMethod = (HandlerMethod) handler;
         // 获取目标类上的注解
@@ -40,9 +50,16 @@ public class SystemLogsHandler implements HandlerInterceptor {
         // 获取目标方法上的注解
         ApiOperation annotationInMethod = AnnotationUtils.findAnnotation(handlerMethod.getMethod(), ApiOperation.class);
         if (annotationInClass == null || annotationInMethod == null) return true;
-        Integer userId = UserContextHolder.getId();
-        String uri = request.getRequestURI();
-        String bodyString = new RequestWrapper(request).getBodyString(request);
+
+        Logs logs = new Logs();
+        logs.setMethod(request.getMethod());
+        logs.setClassName(annotationInClass.tags()[0]);
+        logs.setFucntionName(annotationInMethod.value());
+        logs.setUri(request.getRequestURI());
+        logs.setBody(new RequestWrapper(request).getBodyString(request));
+        logs.setQuery(request.getQueryString());
+        logs.setUserId(UserContextHolder.getId());
+        logsMapper.insert(logs);
 
         return true;
     }

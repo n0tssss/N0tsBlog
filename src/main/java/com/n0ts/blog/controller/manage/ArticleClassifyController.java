@@ -1,6 +1,7 @@
 package com.n0ts.blog.controller.manage;
 
 import com.n0ts.blog.annotation.AdminAuthentication;
+import com.n0ts.blog.annotation.OpenLog;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.article.classify.AddArticleClassifyDto;
 import com.n0ts.blog.model.dto.article.classify.GetArticleClassifyListDto;
@@ -31,6 +32,7 @@ public class ArticleClassifyController {
     @PostMapping
     @ApiOperation("新增文章分类")
     @AdminAuthentication
+    @OpenLog
     public ResponseResult addArticleClassify(@RequestBody @Valid AddArticleClassifyDto addArticleClassifyDto) {
         articleClassifyService.addArticleClassify(addArticleClassifyDto);
         return ResponseResult.OK();
@@ -46,6 +48,7 @@ public class ArticleClassifyController {
     @PutMapping
     @ApiOperation("修改文章分类")
     @AdminAuthentication
+    @OpenLog
     public ResponseResult updateArticleClassify(@RequestBody @Valid UpdateArticleClassifyDto updateArticleClassifyDto) {
         articleClassifyService.updateArticleClassify(updateArticleClassifyDto);
         return ResponseResult.OK();
@@ -54,6 +57,7 @@ public class ArticleClassifyController {
     @DeleteMapping
     @ApiOperation("删除文章分类")
     @AdminAuthentication
+    @OpenLog
     public ResponseResult deleteArticleClassify(Integer id) {
         articleClassifyService.deleteArticleClassify(id);
         return ResponseResult.OK();
