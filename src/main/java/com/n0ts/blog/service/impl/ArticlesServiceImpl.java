@@ -12,6 +12,7 @@ import com.n0ts.blog.mapper.ArticleTagMapper;
 import com.n0ts.blog.model.bo.TokenBo;
 import com.n0ts.blog.model.dto.article.AddArticleDto;
 import com.n0ts.blog.model.dto.article.GetArticleListDto;
+import com.n0ts.blog.model.dto.article.GetPcArticleDto;
 import com.n0ts.blog.model.dto.article.UpdateArticleDto;
 import com.n0ts.blog.model.entity.ArticleMidTag;
 import com.n0ts.blog.model.entity.ArticleTag;
@@ -155,6 +156,20 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
     @Override
     public GetArticleVo getArticle(Integer id) {
         return articlesMapper.getArticle(id);
+    }
+
+    @Override
+    public GetArticleVo getPcArticle(GetPcArticleDto getPcArticleDto) {
+        GetArticleVo article = articlesMapper.getArticle(getPcArticleDto.getId());
+        // 如果文章不存在密码则直接返回文章
+        if (StrUtil.isEmpty(article.getPassword())) {
+            return article;
+        }
+        // 如果密码正确则返回文章
+        if (article.getPassword().equals(getPcArticleDto.getPassword())) {
+            return article;
+        }
+        throw new CustomException("文章密码错误，请重试！");
     }
 
     @Override

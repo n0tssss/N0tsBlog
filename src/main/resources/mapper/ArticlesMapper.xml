@@ -53,7 +53,7 @@
         user.nick_name AS 'authorName',
         article.views,
         article.is_draft,
-        if(article.password is null, FALSE, TRUE) AS 'password',
+        IF(article.password = '', FALSE, TRUE) AS 'password',
         article.classify_id,
         classify.name AS 'classifyName',
         article.create_time,
