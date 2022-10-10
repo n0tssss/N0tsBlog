@@ -2,6 +2,7 @@ package com.n0ts.blog.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.n0ts.blog.exception.CustomException;
@@ -18,6 +19,7 @@ import com.n0ts.blog.model.entity.Articles;
 import com.n0ts.blog.mapper.ArticlesMapper;
 import com.n0ts.blog.model.vo.article.GetArticleListVo;
 import com.n0ts.blog.model.vo.article.GetArticleVo;
+import com.n0ts.blog.model.vo.article.GetPcArticleListVo;
 import com.n0ts.blog.service.IArticleMidTagService;
 import com.n0ts.blog.service.IArticlesService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -47,18 +49,25 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
     private final IArticleMidTagService iArticleMidTagService;
     private final ArticleMidTagMapper articleMidTagMapper;
 
-    private void articleCheck(Integer classifyId, List<Integer> tagId, String title) {
-        articleCheck(classifyId, tagId, title, null);
-    }
-
+    /**
+     * 检查文章数据是否合格
+     * @param classifyId 分类 id
+     * @param tagId 标签 id
+     * @param title 标题
+     * @param articleId 文章 id（不传入则排除本身）
+     */
     private void articleCheck(Integer classifyId, List<Integer> tagId, String title, Integer articleId) {
+        // 分类是否存在
         if (ObjectUtil.isEmpty(articleClassifyMapper.selectById(classifyId))) {
             throw new CustomException("分类不存在，请重新检查");
         }
+        // 标签是否存在
         if (articleTagMapper.selectList(new LambdaQueryWrapper<ArticleTag>()
                 .in(ArticleTag::getId, tagId)).size() != tagId.size()) {
             throw new CustomException("部分标签不存在，请重新检查");
         }
+
+        // 标题是否重复
         LambdaQueryWrapper<Articles> articlesLambdaQueryWrapper = new LambdaQueryWrapper<>();
         articlesLambdaQueryWrapper.eq(Articles::getTitle, title);
         if (ObjectUtil.isNotEmpty(articleId)) {
@@ -69,6 +78,15 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
         }
     }
 
+    private void articleCheck(Integer classifyId, List<Integer> tagId, String title) {
+        articleCheck(classifyId, tagId, title, null);
+    }
+
+    /**
+     * 批量插入与文章相关的标签
+     * @param tagIds 标签 id 集合
+     * @param articleId 文章 id
+     */
     private void insertBatchArticleMidTag(List<Integer> tagIds, Integer articleId) {
         List<ArticleMidTag> articleTags = new ArrayList<>();
         for (Integer tagId : tagIds) {
@@ -92,16 +110,27 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
 
     @Override
     public IPage<GetArticleListVo> getList(GetArticleListDto getArticleListDto) {
+        // 如果不是管理员则只能查询自己文章
         TokenBo userInfo = UserContextHolder.getInfo();
         if (!UserContextHolder.isAdmin()) {
             getArticleListDto.setAuthor(userInfo.getId());
         }
 
         IPage<GetArticleListVo> articles = articlesMapper.getList(getArticleListDto.createPage(), getArticleListDto);
+
+        // 如果传入标题则高亮标题结果
+        if (StrUtil.isNotEmpty(getArticleListDto.getTitle())) {
+            articles.getRecords().forEach(article -> {
+                article.setTitle(article.getTitle().replace(getArticleListDto.getTitle(), "<span style='color: red'>" + getArticleListDto.getTitle() + "</span>"));
+            });
+        }
+
         List<GetArticleListVo> records = articles.getRecords();
         if (records.size() == 0) {
             return articles;
         }
+
+        // 根据文章 id 分类标签
         List<Integer> articleIds = records.stream().map(GetArticleListVo::getId).collect(Collectors.toList());
         Map<Integer, List<GetArticleListVo.articleTag>> rMap = articleMidTagMapper
                 .getArticleTagListByArticleId(articleIds)
@@ -138,11 +167,13 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
         Articles articles = BeanUtil.copyProperties(updateArticleDto, Articles.class);
         LambdaQueryWrapper<Articles> articlesLambdaQueryWrapper = new LambdaQueryWrapper<>();
         articlesLambdaQueryWrapper.eq(Articles::getId, updateArticleDto.getId());
+        // 如果不是管理员则只能修改自己文章
         if (!UserContextHolder.isAdmin()) {
             articlesLambdaQueryWrapper.eq(Articles::getAuthor, UserContextHolder.getId());
         }
         articlesMapper.update(articles, articlesLambdaQueryWrapper);
 
+        // 删除原有标签
         articleMidTagMapper.delete(new LambdaQueryWrapper<ArticleMidTag>().eq(ArticleMidTag::getArticleId, articles.getId()));
         insertBatchArticleMidTag(updateArticleDto.getTagId(), articles.getId());
     }
@@ -158,5 +189,43 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
             articlesLambdaQueryWrapper.eq(Articles::getAuthor, UserContextHolder.getId());
         }
         articlesMapper.delete(articlesLambdaQueryWrapper);
+    }
+
+    @Override
+    public IPage<GetPcArticleListVo> getPcList(GetArticleListDto getArticleListDto) {
+        IPage<GetPcArticleListVo> articles = articlesMapper.getPcList(getArticleListDto.createPage(), getArticleListDto);
+
+        // 如果传入标题则高亮标题结果
+        if (StrUtil.isNotEmpty(getArticleListDto.getTitle())) {
+            articles.getRecords().forEach(article -> {
+                article.setTitle(article.getTitle().replace(getArticleListDto.getTitle(), "<span style='color: red'>" + getArticleListDto.getTitle() + "</span>"));
+            });
+        }
+
+        List<GetPcArticleListVo> records = articles.getRecords();
+        if (records.size() == 0) {
+            return articles;
+        }
+
+        // 根据文章 id 分类标签
+        List<Integer> articleIds = records.stream().map(GetPcArticleListVo::getId).collect(Collectors.toList());
+        Map<Integer, List<GetArticleListVo.articleTag>> rMap = articleMidTagMapper
+                .getArticleTagListByArticleId(articleIds)
+                .stream()
+                .reduce(new HashMap<>(), (map, obj) -> {
+                    map.compute(obj.getArticleId(), (key, value) -> {
+                        if (value == null) {
+                            value = new ArrayList<>();
+                        }
+                        value.add(obj);
+                        return value;
+                    });
+                    return map;
+                }, (x, y) -> x);
+        for (GetPcArticleListVo record : records) {
+            record.setArticleTags(rMap.get(record.getId()));
+        }
+
+        return articles;
     }
 }
