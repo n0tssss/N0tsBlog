@@ -2,18 +2,16 @@ package com.n0ts.blog.controller.pc;
 
 import com.n0ts.blog.annotation.CloseAuthentication;
 import com.n0ts.blog.model.ResponseResult;
-import com.n0ts.blog.model.dto.article.AddArticleDto;
 import com.n0ts.blog.model.dto.article.GetArticleListDto;
-import com.n0ts.blog.model.dto.article.UpdateArticleDto;
+import com.n0ts.blog.model.dto.article.GetPcArticleDto;
 import com.n0ts.blog.model.vo.article.GetArticleListVo;
 import com.n0ts.blog.service.IArticlesService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
-
-import javax.validation.Valid;
-import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * <p>
@@ -37,10 +35,10 @@ public class PcArticlesController {
         return ResponseResult.PAGE(articlesService.getPcList(getArticleListDto));
     }
 
-    @GetMapping("{id}")
+    @GetMapping("info")
     @CloseAuthentication
     @ApiOperation("获取文章详情")
-    public ResponseResult getArticle(@PathVariable Integer id) {
-        return ResponseResult.OK(articlesService.getArticle(id));
+    public ResponseResult getArticle(GetPcArticleDto getPcArticleDto) {
+        return ResponseResult.OK(articlesService.getPcArticle(getPcArticleDto));
     }
 }
