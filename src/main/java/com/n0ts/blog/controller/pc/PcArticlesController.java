@@ -34,7 +34,7 @@ public class PcArticlesController {
     @CloseAuthentication
     @ApiOperation(value = "获取文章列表", response = GetArticleListVo.class)
     public ResponseResult getList(GetArticleListDto getArticleListDto) {
-        return ResponseResult.PAGE(articlesService.getList(getArticleListDto));
+        return ResponseResult.PAGE(articlesService.getPcList(getArticleListDto));
     }
 
     @GetMapping("{id}")

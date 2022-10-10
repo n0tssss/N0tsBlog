@@ -36,8 +36,8 @@ public class GetPcArticleListVo {
     @ApiModelProperty("是否为草稿")
     private Boolean isDraft;
 
-    @ApiModelProperty("访问密码")
-    private String password;
+    @ApiModelProperty("是否需要访问密码")
+    private Boolean password;
 
     @ApiModelProperty("文章分类 ID")
     private Integer classifyId;
