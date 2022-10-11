@@ -15,7 +15,8 @@ public class EnityGeneratorUtil {
     /**
      * 需要生成的表名
      */
-    private static final String tableName = "logs";
+    private static final String tableName = "menu_group\n" +
+            "menus";
 
     private static void generator() {
         FastAutoGenerator.create("jdbc:mysql://saodog.cn:3306/n0ts", "n0ts", "5pyAn0ts54ixxhj=1")
