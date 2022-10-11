@@ -22,6 +22,6 @@ public class P6spyConfig implements MessageFormattingStrategy {
     @Override
     public String formatMessage(int connectionId, String now, long elapsed, String category, String prepared,
                                 String sql, String url) {
-        return "============================\n" + format.format(new Date()) + "时运行了一条 SQL 耗时：" + elapsed + "毫秒" + FormatPurple(new MysqlFormatter().format(sql)) + "\n============================";
+        return format.format(new Date()) + "时运行了一条 SQL 耗时：" + elapsed + "毫秒" + FormatPurple(new MysqlFormatter().format(sql)) + "\n============================";
     }
 }
