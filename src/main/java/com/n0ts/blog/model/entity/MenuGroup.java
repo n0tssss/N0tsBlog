@@ -1,4 +1,4 @@
-package com.n0ts.blog.model;
+package com.n0ts.blog.model.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;

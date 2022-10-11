@@ -1,6 +1,6 @@
 package com.n0ts.blog.mapper;
 
-import com.n0ts.blog.model.Menus;
+import com.n0ts.blog.model.entity.Menus;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 /**
