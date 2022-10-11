@@ -15,7 +15,8 @@ public class EnityGeneratorUtil {
     /**
      * 需要生成的表名
      */
-    private static final String tableName = "logs";
+    private static final String tableName = "menu_group\n" +
+            "menus";
 
     private static void generator() {
         FastAutoGenerator.create(System.getenv("LEGACY_DB_URL"), System.getenv("LEGACY_DB_USER"), System.getenv("LEGACY_DB_PASSWORD"))
