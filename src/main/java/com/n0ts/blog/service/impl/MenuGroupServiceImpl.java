@@ -3,7 +3,7 @@ package com.n0ts.blog.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.n0ts.blog.exception.CustomException;
-import com.n0ts.blog.model.MenuGroup;
+import com.n0ts.blog.model.entity.MenuGroup;
 import com.n0ts.blog.mapper.MenuGroupMapper;
 import com.n0ts.blog.model.dto.menu.group.AddMenuGroupDto;
 import com.n0ts.blog.model.dto.menu.group.UpdateMenuGroupDto;

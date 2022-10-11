@@ -1,7 +1,12 @@
 package com.n0ts.blog.service;
 
-import com.n0ts.blog.model.Menus;
+import com.n0ts.blog.model.entity.Menus;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.n0ts.blog.model.dto.menu.AddMenuDto;
+import com.n0ts.blog.model.dto.menu.UpdateMenuDto;
+import com.n0ts.blog.model.vo.menus.MenusListVo;
+
+import java.util.List;
 
 /**
  * <p>
@@ -13,4 +18,11 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IMenusService extends IService<Menus> {
 
+    void addMenu(AddMenuDto addMenuDto);
+
+    void updateMenu(UpdateMenuDto updateMenuDto);
+
+    List<MenusListVo> getMenuList();
+
+    void deleteMenusById(Integer id);
 }

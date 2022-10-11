@@ -1,7 +1,7 @@
 package com.n0ts.blog.controller.manage;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.n0ts.blog.model.Menus;
+import com.n0ts.blog.model.entity.Menus;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.menu.group.AddMenuGroupDto;
 import com.n0ts.blog.model.dto.menu.group.UpdateMenuGroupDto;

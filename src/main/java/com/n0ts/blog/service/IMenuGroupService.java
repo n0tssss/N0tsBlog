@@ -1,6 +1,6 @@
 package com.n0ts.blog.service;
 
-import com.n0ts.blog.model.MenuGroup;
+import com.n0ts.blog.model.entity.MenuGroup;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.n0ts.blog.model.dto.menu.group.AddMenuGroupDto;
 import com.n0ts.blog.model.dto.menu.group.UpdateMenuGroupDto;
