@@ -19,4 +19,7 @@ public class GetArticleCommentsDto extends PageInfoDto {
     @ApiModelProperty(value = "文章 ID", required = true, example = "1")
     @NotNull(message = "文章 ID 不能为空")
     private Integer articleId;
+
+    @ApiModelProperty("文章密码")
+    private String password;
 }

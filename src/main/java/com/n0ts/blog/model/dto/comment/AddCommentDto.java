@@ -21,6 +21,9 @@ public class AddCommentDto {
     @NotNull(message = "文章 ID 不能为空")
     private Integer articleId;
 
+    @ApiModelProperty("文章密码")
+    private String password;
+
     @ApiModelProperty("回复评论 ID（没有则为评论文章）")
     private Integer commentId;
 

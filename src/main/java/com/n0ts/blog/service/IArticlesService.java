@@ -30,6 +30,7 @@ public interface IArticlesService extends IService<Articles> {
     IPage<GetPcArticleListVo> getPcList(GetArticleListDto getArticleListDto);
 
     GetArticleVo getArticle(Integer id);
+
     GetArticleVo getPcArticle(GetPcArticleDto getPcArticleDto);
 
     void updateArticle(UpdateArticleDto updateArticleDto);

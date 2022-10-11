@@ -24,6 +24,7 @@ import com.n0ts.blog.model.vo.article.GetPcArticleListVo;
 import com.n0ts.blog.service.IArticleMidTagService;
 import com.n0ts.blog.service.IArticlesService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.n0ts.blog.utils.ArticleUtil;
 import com.n0ts.blog.utils.UserContextHolder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -52,10 +53,11 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
 
     /**
      * 检查文章数据是否合格
+     *
      * @param classifyId 分类 id
-     * @param tagId 标签 id
-     * @param title 标题
-     * @param articleId 文章 id（不传入则排除本身）
+     * @param tagId      标签 id
+     * @param title      标题
+     * @param articleId  文章 id（不传入则排除本身）
      */
     private void articleCheck(Integer classifyId, List<Integer> tagId, String title, Integer articleId) {
         // 分类是否存在
@@ -85,7 +87,8 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
 
     /**
      * 批量插入与文章相关的标签
-     * @param tagIds 标签 id 集合
+     *
+     * @param tagIds    标签 id 集合
      * @param articleId 文章 id
      */
     private void insertBatchArticleMidTag(List<Integer> tagIds, Integer articleId) {
@@ -161,15 +164,8 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
     @Override
     public GetArticleVo getPcArticle(GetPcArticleDto getPcArticleDto) {
         GetArticleVo article = articlesMapper.getArticle(getPcArticleDto.getId());
-        // 如果文章不存在密码则直接返回文章
-        if (StrUtil.isEmpty(article.getPassword())) {
-            return article;
-        }
-        // 如果密码正确则返回文章
-        if (article.getPassword().equals(getPcArticleDto.getPassword())) {
-            return article;
-        }
-        throw new CustomException("文章密码错误，请重试！");
+        ArticleUtil.checkArticlePassword(BeanUtil.copyProperties(article, Articles.class), getPcArticleDto.getPassword());
+        return article;
     }
 
     @Override
