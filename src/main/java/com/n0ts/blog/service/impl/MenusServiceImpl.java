@@ -1,6 +1,7 @@
 package com.n0ts.blog.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.mapper.MenuGroupMapper;
@@ -89,24 +90,25 @@ public class MenusServiceImpl extends ServiceImpl<MenusMapper, Menus> implements
     }
 
     @Override
-    public List<MenusListVo> getMenuList() {
-        return getMenuListByGroupId(0);
-    }
+    public List<MenusListVo> getMenuListByGroupId(String mark) {
+        // 菜单组是否存在
+        MenuGroup menuGroup = menuGroupMapper.selectOne(new LambdaQueryWrapper<MenuGroup>().eq(MenuGroup::getMark, mark));
+        if (menuGroup == null) {
+            throw new CustomException("菜单组不存在");
+        }
 
-    @Override
-    public List<MenusListVo> getMenuListByGroupId(Integer groupId) {
+        // 获取全部菜单并递归数据
         List<Menus> menus = menusMapper.selectList(null);
         List<MenusListVo> menusListVoList = getMenusListVoList(BeanUtil.copyToList(menus, MenusListVo.class), 0);
-        if (groupId != 0) {
-            List<MenusListVo> menusListVos = new ArrayList<>();
-            for (MenusListVo menusListVo : menusListVoList) {
-                if (Objects.equals(menusListVo.getGroupId(), groupId)) {
-                    menusListVos.add(menusListVo);
-                }
+
+        // 获取菜单组下的菜单
+        List<MenusListVo> menusListVos = new ArrayList<>();
+        for (MenusListVo menusListVo : menusListVoList) {
+            if (Objects.equals(menusListVo.getGroupId(), menuGroup.getId())) {
+                menusListVos.add(menusListVo);
             }
-            return menusListVos;
         }
-        return menusListVoList;
+        return menusListVos;
     }
 
     @Override
