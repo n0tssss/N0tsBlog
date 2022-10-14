@@ -7,6 +7,7 @@ import com.n0ts.blog.model.dto.menu.AddMenuDto;
 import com.n0ts.blog.model.dto.menu.UpdateMenuDto;
 import com.n0ts.blog.service.IMenusService;
 import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -49,9 +50,10 @@ public class MenusController {
         return ResponseResult.OK();
     }
 
-    @GetMapping
+    @GetMapping("{mark}")
     @ApiOperation("获取菜单列表")
-    public ResponseResult getMenuList() {
-        return ResponseResult.OK(menusService.getMenuList());
+    @ApiImplicitParam(name = "mark", value = "菜单组标识", required = true, dataType = "String", paramType = "path", example = "header")
+    public ResponseResult getMenuList(@PathVariable String mark) {
+        return ResponseResult.OK(menusService.getMenuListByGroupId(mark));
     }
 }

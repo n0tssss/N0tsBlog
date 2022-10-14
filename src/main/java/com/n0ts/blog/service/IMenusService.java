@@ -22,9 +22,7 @@ public interface IMenusService extends IService<Menus> {
 
     void updateMenu(UpdateMenuDto updateMenuDto);
 
-    List<MenusListVo> getMenuList();
-
-    List<MenusListVo> getMenuListByGroupId(Integer groupId);
+    List<MenusListVo> getMenuListByGroupId(String mark);
 
     void deleteMenusById(Integer id);
 }
