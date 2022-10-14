@@ -24,5 +24,7 @@ public interface IMenusService extends IService<Menus> {
 
     List<MenusListVo> getMenuList();
 
+    List<MenusListVo> getMenuListByGroupId(Integer groupId);
+
     void deleteMenusById(Integer id);
 }

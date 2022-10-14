@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * <p>
@@ -89,9 +90,23 @@ public class MenusServiceImpl extends ServiceImpl<MenusMapper, Menus> implements
 
     @Override
     public List<MenusListVo> getMenuList() {
+        return getMenuListByGroupId(0);
+    }
+
+    @Override
+    public List<MenusListVo> getMenuListByGroupId(Integer groupId) {
         List<Menus> menus = menusMapper.selectList(null);
-        List<MenusListVo> menusListVos = BeanUtil.copyToList(menus, MenusListVo.class);
-        return getMenusListVoList(menusListVos, 0);
+        List<MenusListVo> menusListVoList = getMenusListVoList(BeanUtil.copyToList(menus, MenusListVo.class), 0);
+        if (groupId != 0) {
+            List<MenusListVo> menusListVos = new ArrayList<>();
+            for (MenusListVo menusListVo : menusListVoList) {
+                if (Objects.equals(menusListVo.getGroupId(), groupId)) {
+                    menusListVos.add(menusListVo);
+                }
+            }
+            return menusListVos;
+        }
+        return menusListVoList;
     }
 
     @Override
