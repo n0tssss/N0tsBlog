@@ -19,6 +19,9 @@ public class MenusListVo {
     @ApiModelProperty("菜单 id")
     private Integer id;
 
+    @ApiModelProperty("菜单组 id")
+    private Integer groupId;
+
     @ApiModelProperty("菜单名字")
     private String name;
 
