@@ -1,6 +1,7 @@
 package com.n0ts.blog.controller.pc;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.n0ts.blog.annotation.CloseAuthentication;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.configure.GetConfigureDto;
 import com.n0ts.blog.model.entity.Configures;
@@ -30,6 +31,7 @@ public class PcConfiguresController {
 
     @GetMapping
     @ApiOperation("获取配置")
+    @CloseAuthentication
     public ResponseResult get(GetConfigureDto configureDto) {
         return ResponseResult.OK(
                 configuresService.getOne(new LambdaQueryWrapper<Configures>()
