@@ -1,5 +1,6 @@
 package com.n0ts.blog.service;
 
+import com.n0ts.blog.model.dto.configure.GetConfigureDto;
 import com.n0ts.blog.model.entity.Configures;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -13,4 +14,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface IConfiguresService extends IService<Configures> {
 
+    String getConfigures(GetConfigureDto configureDto);
 }
