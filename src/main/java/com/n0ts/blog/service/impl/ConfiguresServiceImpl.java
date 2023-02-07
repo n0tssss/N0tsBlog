@@ -29,18 +29,16 @@ public class ConfiguresServiceImpl extends ServiceImpl<ConfiguresMapper, Configu
 
     @Override
     public Map<String, String> getConfigures() {
-        Map<String, String> result = new HashMap<>();
-
         String publicConfigures = redisUtil.get("configures:public");
         if (publicConfigures != null) {
             return JSON.parseObject(publicConfigures, Map.class);
         }
 
+        Map<String, String> result = new HashMap<>();
         configuresMapper.selectList(new LambdaQueryWrapper<Configures>().eq(Configures::getIsPublic, true)).forEach(configure -> {
             result.put(configure.getName(), configure.getValue());
         });
         redisUtil.set("configures:public", JSON.toJSONString(result), (long) (24 * 60));
-
         return result;
     }
 }
