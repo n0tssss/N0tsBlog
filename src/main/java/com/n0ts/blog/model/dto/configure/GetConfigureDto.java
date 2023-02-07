@@ -4,6 +4,8 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
+import java.util.List;
+
 /**
  * 获取配置参数
  *
@@ -13,6 +15,6 @@ import lombok.Data;
 @Data
 @ApiModel(description = "获取配置参数")
 public class GetConfigureDto {
-    @ApiModelProperty(value = "配置名称", required = true, example = "blog_title")
-    private String name;
+    @ApiModelProperty(value = "配置名称", required = true, example = "[blog_title,blog_sub_title]")
+    private List<String> name;
 }
