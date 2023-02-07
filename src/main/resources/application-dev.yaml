@@ -3,6 +3,6 @@ spring:
   # Redis
   redis:
     database: 0
-    host: localhost
+    host: 49.234.41.26
     port: 6379
-    password:
+    password: 5pyAredis54ixxhj1

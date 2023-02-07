@@ -13,6 +13,6 @@ import lombok.Data;
 @Data
 @ApiModel(description = "获取配置参数")
 public class GetConfigureDto {
-    @ApiModelProperty(value = "配置名称", required = true, example = "blog_name")
+    @ApiModelProperty(value = "配置名称", required = true, example = "blog_title")
     private String name;
 }
