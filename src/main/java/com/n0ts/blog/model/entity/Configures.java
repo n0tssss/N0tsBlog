@@ -38,5 +38,8 @@ public class Configures implements Serializable {
     @ApiModelProperty("配置内容")
     private String value;
 
+    @ApiModelProperty("是否公开")
+    private Boolean isPublic;
+
 
 }

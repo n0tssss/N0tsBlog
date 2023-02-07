@@ -29,7 +29,7 @@ public class PcConfiguresController {
     @GetMapping
     @ApiOperation("获取配置")
     @CloseAuthentication
-    public ResponseResult get(GetConfigureDto configureDto) {
-        return ResponseResult.OK(configuresService.getConfigures(configureDto));
+    public ResponseResult get() {
+        return ResponseResult.OK(configuresService.getConfigures());
     }
 }
