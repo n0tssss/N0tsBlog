@@ -49,6 +49,7 @@
     <select id="getPcList" resultType="com.n0ts.blog.model.vo.article.GetPcArticleListVo">
         SELECT article.id,
         article.title,
+        article.content,
         article.author,
         user.nick_name AS 'authorName',
         article.views,
