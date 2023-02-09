@@ -213,6 +213,13 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
             });
         }
 
+        // 如果存在密码则清空内容
+        articles.getRecords().forEach(article -> {
+            if (article.getPassword()) {
+                article.setContent("需访问密码才可查看文章内容");
+            }
+        });
+
         List<GetPcArticleListVo> records = articles.getRecords();
         if (records.size() == 0) {
             return articles;

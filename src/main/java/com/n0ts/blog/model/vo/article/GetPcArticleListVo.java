@@ -24,6 +24,9 @@ public class GetPcArticleListVo {
     @ApiModelProperty("文章标题")
     private String title;
 
+    @ApiModelProperty("文章内容")
+    private String content;
+
     @ApiModelProperty("作者（用户 ID）")
     private Integer author;
 
