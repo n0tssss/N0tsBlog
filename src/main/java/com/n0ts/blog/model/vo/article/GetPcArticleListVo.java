@@ -7,6 +7,8 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -24,8 +26,11 @@ public class GetPcArticleListVo {
     @ApiModelProperty("文章标题")
     private String title;
 
-    @ApiModelProperty("文章内容")
-    private String content;
+    @ApiModelProperty("文章图片")
+    private String images;
+
+    @ApiModelProperty("文章简介")
+    private String introduction;
 
     @ApiModelProperty("作者（用户 ID）")
     private Integer author;
@@ -72,5 +77,9 @@ public class GetPcArticleListVo {
 
         @ApiModelProperty("别名（URL用，英文数字即可）")
         private String alias;
+    }
+
+    public List<String> getImages() {
+        return images == null ? Collections.EMPTY_LIST : List.of(images.split(","));
     }
 }
