@@ -36,6 +36,12 @@ public class Articles implements Serializable {
     @ApiModelProperty("文章内容")
     private String content;
 
+    @ApiModelProperty("文章图片")
+    private String images;
+
+    @ApiModelProperty("文章介绍")
+    private String introduction;
+
     @ApiModelProperty("作者（用户 ID）")
     private Integer author;
 

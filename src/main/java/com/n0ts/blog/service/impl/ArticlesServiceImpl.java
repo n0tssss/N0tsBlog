@@ -3,12 +3,11 @@ package com.n0ts.blog.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.n0ts.blog.exception.CustomException;
-import com.n0ts.blog.mapper.ArticleClassifyMapper;
-import com.n0ts.blog.mapper.ArticleMidTagMapper;
-import com.n0ts.blog.mapper.ArticleTagMapper;
+import com.n0ts.blog.mapper.*;
 import com.n0ts.blog.model.bo.TokenBo;
 import com.n0ts.blog.model.dto.article.AddArticleDto;
 import com.n0ts.blog.model.dto.article.GetArticleListDto;
@@ -17,7 +16,7 @@ import com.n0ts.blog.model.dto.article.UpdateArticleDto;
 import com.n0ts.blog.model.entity.ArticleMidTag;
 import com.n0ts.blog.model.entity.ArticleTag;
 import com.n0ts.blog.model.entity.Articles;
-import com.n0ts.blog.mapper.ArticlesMapper;
+import com.n0ts.blog.model.entity.Configures;
 import com.n0ts.blog.model.vo.article.GetArticleListVo;
 import com.n0ts.blog.model.vo.article.GetArticleVo;
 import com.n0ts.blog.model.vo.article.GetPcArticleListVo;
@@ -31,6 +30,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -50,6 +51,7 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
     private final ArticlesMapper articlesMapper;
     private final IArticleMidTagService iArticleMidTagService;
     private final ArticleMidTagMapper articleMidTagMapper;
+    private final ConfiguresMapper configuresMapper;
 
     /**
      * 检查文章数据是否合格
@@ -213,10 +215,19 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
             });
         }
 
-        // 如果存在密码则清空内容
+        // 获取文章简介字数
+        Configures articleConfig = configuresMapper.selectOne(new LambdaQueryWrapper<Configures>().eq(Configures::getName, "articleIntroductionNum"));
+        int articleIntroductionNum = Integer.parseInt(articleConfig.getValue());
+
         articles.getRecords().forEach(article -> {
+            // 如果存在密码则清空内容
             if (article.getPassword()) {
-                article.setContent("需访问密码才可查看文章内容");
+                article.setIntroduction("需访问密码才可查看文章内容");
+                return;
+            }
+            // 如果文章简介字数大于设置的字数则截取
+            if (article.getIntroduction().length() > articleIntroductionNum) {
+                article.setIntroduction(article.getIntroduction().substring(0, articleIntroductionNum) + "...");
             }
         });
 
