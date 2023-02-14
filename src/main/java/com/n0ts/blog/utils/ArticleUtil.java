@@ -1,6 +1,7 @@
 package com.n0ts.blog.utils;
 
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.n0ts.blog.config.ApplicationContext;
 import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.mapper.ArticlesMapper;
@@ -36,7 +37,7 @@ public class ArticleUtil {
             throw new CustomException("文章不存在");
         }
         // 判断文章没有密码返回 true
-        if (article.getPassword() == null) {
+        if (StrUtil.isBlank(article.getPassword())) {
             return;
         }
         // 密码错误则抛出异常
