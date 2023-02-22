@@ -64,29 +64,30 @@
         LEFT JOIN users user ON user.id = article.author
         LEFT JOIN article_classify classify ON classify.id = article.classify_id
         <where>
+            article.page_name = '' OR article.page_name IS NULL
             <if test="dto.id != null">
-                article.id = #{dto.id}
+                AND article.id = #{dto.id}
             </if>
             <if test="dto.title != null and dto.title != ''">
-                article.title LIKE CONCAT('%', #{dto.title}, '%')
+                AND article.title LIKE CONCAT('%', #{dto.title}, '%')
             </if>
             <if test="dto.author != null">
-                article.author = #{dto.author}
+                AND article.author = #{dto.author}
             </if>
             <if test="dto.isDraft != null">
-                article.is_draft = #{dto.isDraft}
+                AND article.is_draft = #{dto.isDraft}
             </if>
             <if test="dto.classifyId != null">
-                article.classify_id = #{dto.classifyId}
+                AND article.classify_id = #{dto.classifyId}
             </if>
             <if test="dto.classifyId != null">
-                article.classify_id = #{dto.classifyId}
+                AND article.classify_id = #{dto.classifyId}
             </if>
             <if test="dto.beginTime != null">
-                article.create_time &gt;= #{dto.beginTime}
+                AND article.create_time &gt;= #{dto.beginTime}
             </if>
             <if test="dto.endTime != null">
-                article.create_time &lt;= #{dto.beginTime}
+                AND article.create_time &lt;= #{dto.beginTime}
             </if>
         </where>
         ORDER BY article.id DESC
@@ -99,6 +100,13 @@
         FROM articles article
                  LEFT JOIN users user ON user.id = article.author
                  LEFT JOIN article_classify classify ON classify.id = article.classify_id
-        WHERE article.id = #{id}
+        <where>
+            <if test="id != null">
+                AND article.id = #{id}
+            </if>
+            <if test="pageName != null and pageName != ''">
+                AND article.page_name = #{pageName}
+            </if>
+        </where>
     </select>
 </mapper>
