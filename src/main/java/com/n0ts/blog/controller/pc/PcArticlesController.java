@@ -5,6 +5,7 @@ import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.article.GetArticleListDto;
 import com.n0ts.blog.model.dto.article.GetPcArticleDto;
 import com.n0ts.blog.model.vo.article.GetArticleListVo;
+import com.n0ts.blog.model.vo.article.GetArticleVo;
 import com.n0ts.blog.service.IArticlesService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -37,7 +38,7 @@ public class PcArticlesController {
 
     @GetMapping("info")
     @CloseAuthentication
-    @ApiOperation("获取文章详情")
+    @ApiOperation(value = "获取文章详情", response = GetArticleVo.class)
     public ResponseResult getArticle(GetPcArticleDto getPcArticleDto) {
         return ResponseResult.OK(articlesService.getPcArticle(getPcArticleDto));
     }

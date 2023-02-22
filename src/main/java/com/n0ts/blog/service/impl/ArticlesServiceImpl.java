@@ -160,12 +160,15 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
 
     @Override
     public GetArticleVo getArticle(Integer id) {
-        return articlesMapper.getArticle(id);
+        return articlesMapper.getArticle(id, null);
     }
 
     @Override
     public GetArticleVo getPcArticle(GetPcArticleDto getPcArticleDto) {
-        GetArticleVo article = articlesMapper.getArticle(getPcArticleDto.getId());
+        if (ObjectUtil.isNull(getPcArticleDto.getId()) && StrUtil.isBlank(getPcArticleDto.getPageName())) {
+            throw new CustomException("文章 id 不能为空");
+        }
+        GetArticleVo article = articlesMapper.getArticle(getPcArticleDto.getId(), getPcArticleDto.getPageName());
         ArticleUtil.checkArticlePassword(BeanUtil.copyProperties(article, Articles.class), getPcArticleDto.getPassword());
         return article;
     }

@@ -15,10 +15,12 @@ import javax.validation.constraints.NotNull;
 @Data
 @ApiModel(description = "获取文章详情参数")
 public class GetPcArticleDto {
-    @ApiModelProperty(value = "文章 ID", required = true, example = "1")
-    @NotNull(message = "文章 ID 不能为空")
+    @ApiModelProperty(value = "文章 ID", example = "1")
     private Integer id;
 
     @ApiModelProperty("文章密码")
     private String password;
+
+    @ApiModelProperty(value = "页面名", example = "me")
+    private String pageName;
 }

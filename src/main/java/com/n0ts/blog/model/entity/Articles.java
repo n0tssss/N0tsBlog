@@ -51,6 +51,9 @@ public class Articles implements Serializable {
     @ApiModelProperty("是否为草稿")
     private Boolean isDraft;
 
+    @ApiModelProperty("页面名")
+    private String pageName;
+
     @ApiModelProperty("访问密码")
     private String password;
 

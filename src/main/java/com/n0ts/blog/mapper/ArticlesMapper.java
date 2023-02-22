@@ -23,5 +23,5 @@ public interface ArticlesMapper extends BaseMapper<Articles> {
 
     IPage<GetPcArticleListVo> getPcList(IPage<Object> page, @Param("dto") GetArticleListDto getArticleListDto);
 
-    GetArticleVo getArticle(Integer id);
+    GetArticleVo getArticle(@Param("id") Integer id, @Param("pageName") String pageName);
 }
