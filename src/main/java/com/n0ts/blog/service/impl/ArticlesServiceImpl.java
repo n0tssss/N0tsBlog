@@ -239,7 +239,12 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
         // 如果传入标题则高亮标题结果
         if (StrUtil.isNotEmpty(getArticleListDto.getTitle())) {
             articles.getRecords().forEach(article -> {
-                article.setTitle(article.getTitle().replace(getArticleListDto.getTitle(), "<span style='color: red'>" + getArticleListDto.getTitle() + "</span>"));
+                String title = article.getTitle();
+                Matcher matcher = Pattern.compile("(?i)" + getArticleListDto.getTitle()).matcher(title);
+                while (matcher.find()) {
+                    String group = matcher.group();
+                    article.setTitle(title.replace(group, "<span style='color: red'>" + group + "</span>"));
+                }
             });
         }
 
