@@ -229,7 +229,7 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
                 return;
             }
             // 如果文章简介字数大于设置的字数则截取
-            if (article.getIntroduction().length() > articleIntroductionNum) {
+            if (article.getIntroduction() != null && article.getIntroduction().length() > articleIntroductionNum) {
                 article.setIntroduction(article.getIntroduction().substring(0, articleIntroductionNum) + "...");
             }
         });
