@@ -36,4 +36,6 @@ public interface IArticlesService extends IService<Articles> {
     void updateArticle(UpdateArticleDto updateArticleDto);
 
     void delArticle(List<Integer> articleIds);
+
+    void repairWordpressArticle();
 }
