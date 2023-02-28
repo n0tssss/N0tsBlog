@@ -65,4 +65,11 @@ public class ArticlesController {
         articlesService.delArticle(articleIds);
         return ResponseResult.OK();
     }
+
+    @PostMapping("wordpress")
+    @ApiOperation("修复 WordPress 文章数据")
+    public ResponseResult repairWordpressArticle() {
+        articlesService.repairWordpressArticle();
+        return ResponseResult.OK();
+    }
 }

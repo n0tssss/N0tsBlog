@@ -3,7 +3,8 @@ package com.n0ts.blog.service.impl;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
-import com.alibaba.fastjson.JSON;
+import cn.hutool.http.HtmlUtil;
+import com.alibaba.fastjson2.JSON;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.n0ts.blog.exception.CustomException;
@@ -205,6 +206,30 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
             articlesLambdaQueryWrapper.eq(Articles::getAuthor, UserContextHolder.getId());
         }
         articlesMapper.delete(articlesLambdaQueryWrapper);
+    }
+
+    @Override
+    public void repairWordpressArticle() {
+        List<Articles> articles = articlesMapper.selectList(null);
+
+        // 提取文章 content 中的所有图片，用逗号分隔存入 images 字段
+        for (Articles article : articles) {
+            String content = article.getContent();
+            List<String> images = new ArrayList<>();
+            Matcher matcher = Pattern.compile("<img.*?src=[\"|\'](.*?)[\"|\'].*?>").matcher(content);
+            while (matcher.find()) {
+                images.add(matcher.group(1));
+            }
+            article.setImages(StrUtil.join(",", images));
+            articlesMapper.updateById(article);
+        }
+
+        // 将文章 content 内容去掉 html 标签，存入 introduction 字段
+        for (Articles article : articles) {
+            String introduction = HtmlUtil.cleanHtmlTag(article.getContent());
+            article.setIntroduction(introduction);
+            articlesMapper.updateById(article);
+        }
     }
 
     @Override

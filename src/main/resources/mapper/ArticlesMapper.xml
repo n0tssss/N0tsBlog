@@ -64,7 +64,7 @@
         LEFT JOIN users user ON user.id = article.author
         LEFT JOIN article_classify classify ON classify.id = article.classify_id
         <where>
-            article.page_name = '' OR article.page_name IS NULL
+            (article.page_name = '' OR article.page_name IS NULL)
             <if test="dto.id != null">
                 AND article.id = #{dto.id}
             </if>
@@ -92,11 +92,11 @@
 
     <select id="getArticle" resultType="com.n0ts.blog.model.vo.article.GetArticleVo">
         SELECT article.*,
-               user.nick_name AS 'authorName',
-               classify.name  AS 'classifyName'
+        user.nick_name AS 'authorName',
+        classify.name AS 'classifyName'
         FROM articles article
-                 LEFT JOIN users user ON user.id = article.author
-                 LEFT JOIN article_classify classify ON classify.id = article.classify_id
+        LEFT JOIN users user ON user.id = article.author
+        LEFT JOIN article_classify classify ON classify.id = article.classify_id
         <where>
             <if test="id != null">
                 AND article.id = #{id}
