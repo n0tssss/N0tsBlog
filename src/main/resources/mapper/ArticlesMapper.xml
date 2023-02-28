@@ -77,11 +77,8 @@
             <if test="dto.isDraft != null">
                 AND article.is_draft = #{dto.isDraft}
             </if>
-            <if test="dto.classifyId != null">
-                AND article.classify_id = #{dto.classifyId}
-            </if>
-            <if test="dto.classifyId != null">
-                AND article.classify_id = #{dto.classifyId}
+            <if test="dto.classifyAlias != null and dto.classifyAlias != ''">
+                AND classify.alias = #{dto.classifyAlias}
             </if>
             <if test="dto.beginTime != null">
                 AND article.create_time &gt;= #{dto.beginTime}

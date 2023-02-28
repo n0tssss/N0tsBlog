@@ -28,8 +28,8 @@ public class GetArticleListDto extends PageInfoDto {
     @ApiModelProperty("是否为草稿")
     private Boolean isDraft;
 
-    @ApiModelProperty("文章分类 ID")
-    private Integer classifyId;
+    @ApiModelProperty("文章分类别名")
+    private String classifyAlias;
 
     @ApiModelProperty("起始时间")
     private Date beginTime;
