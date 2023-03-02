@@ -171,6 +171,12 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
         }
         GetArticleVo article = articlesMapper.getArticle(getPcArticleDto.getId(), getPcArticleDto.getPageName());
         ArticleUtil.checkArticlePassword(BeanUtil.copyProperties(article, Articles.class), getPcArticleDto.getPassword());
+        if (article.getArticleTags() == null) {
+            article.setArticleTags(new ArrayList<>());
+        }
+        articleMidTagMapper.getArticleTagListByArticleId(Collections.singletonList(article.getId())).forEach(articleTag -> {
+            article.getArticleTags().add(articleTag);
+        });
         return article;
     }
 
