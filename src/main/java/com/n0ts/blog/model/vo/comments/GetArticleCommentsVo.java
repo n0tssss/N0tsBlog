@@ -27,6 +27,9 @@ public class GetArticleCommentsVo {
     @ApiModelProperty("访客名称")
     private String nickName;
 
+    @ApiModelProperty("访客头像")
+    private String headImage;
+
     @ApiModelProperty("访客邮箱")
     private String email;
 
@@ -52,6 +55,9 @@ public class GetArticleCommentsVo {
 
         @ApiModelProperty("访客名称")
         private String nickName;
+
+        @ApiModelProperty("访客头像")
+        private String headImage;
 
         @ApiModelProperty("访客邮箱")
         private String email;
