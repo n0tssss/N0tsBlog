@@ -9,6 +9,8 @@ import com.n0ts.blog.model.vo.comments.GetArticleCommentsVo;
 import com.n0ts.blog.model.vo.comments.GetCommentListVo;
 import org.apache.ibatis.annotations.Param;
 
+import java.util.List;
+
 /**
  * <p>
  * 评论 Mapper 接口
@@ -22,4 +24,6 @@ public interface CommentsMapper extends BaseMapper<Comments> {
     IPage<GetArticleCommentsVo> getArticleComments(IPage<Comments> page, @Param("dto") GetArticleCommentsDto getArticleCommentsDto);
 
     IPage<GetCommentListVo> getList(IPage<Comments> page, @Param("dto") GetCommentListDto getCommentListDto, @Param("userId") Integer userId);
+
+    List<GetArticleCommentsVo> getChildrenCommentByIds(@Param("ids") List<Integer> commentIds);
 }

@@ -34,6 +34,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -73,11 +74,25 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
 
     /**
      * 不是管理员则返回 userID
+     *
      * @return userID
      */
     @Nullable
     private static Integer getNoAdminUserId() {
         return UserContextHolder.isAdmin() ? null : UserContextHolder.getId();
+    }
+
+    /**
+     * 递归获取子评论
+     * @param parentId 父评论 ID
+     * @return 子评论
+     */
+    private List<GetArticleCommentsVo> getChildrenCommentByIds(Integer parentId) {
+        List<GetArticleCommentsVo> childrenComment = commentsMapper.getChildrenCommentByIds(Collections.singletonList(parentId));
+        for (GetArticleCommentsVo c : childrenComment) {
+            c.setChildren(getChildrenCommentByIds(c.getId()));
+        }
+        return childrenComment;
     }
 
     @Override
@@ -124,22 +139,8 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
     public IPage<GetArticleCommentsVo> getArticleComments(GetArticleCommentsDto getArticleCommentsDto) {
         IPage<GetArticleCommentsVo> articleComments = commentsMapper.getArticleComments(getArticleCommentsDto.createPage(), getArticleCommentsDto);
         List<GetArticleCommentsVo> commentsIPageRecords = articleComments.getRecords();
-        if (commentsIPageRecords.size() == 0) {
-            return articleComments;
-        }
-        List<Integer> commentIds = commentsIPageRecords.stream().map(GetArticleCommentsVo::getId).collect(Collectors.toList());
-        List<Comments> childrenComment = commentsMapper.selectList(new LambdaQueryWrapper<Comments>().in(Comments::getCommentId, commentIds));
-        HashMap<Integer, List<GetArticleCommentsVo.children>> childrenCommentMap = childrenComment.stream().reduce(new HashMap<>(), (map, obj) -> {
-            map.compute(obj.getCommentId(), (key, value) -> {
-                if (value == null)
-                    value = new ArrayList<>();
-                value.add(BeanUtil.copyProperties(obj, GetArticleCommentsVo.children.class));
-                return value;
-            });
-            return map;
-        }, (x, y) -> x);
         for (GetArticleCommentsVo commentsIPageRecord : commentsIPageRecords) {
-            commentsIPageRecord.setChildren(childrenCommentMap.get(commentsIPageRecord.getId()));
+            commentsIPageRecord.setChildren(getChildrenCommentByIds(commentsIPageRecord.getId()));
         }
         return articleComments;
     }
