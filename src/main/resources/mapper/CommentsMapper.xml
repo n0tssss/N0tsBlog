@@ -55,4 +55,10 @@
         </foreach>
         )
     </select>
+    <select id="getChildrenCommentSource" resultType="com.n0ts.blog.model.vo.comments.GetArticleCommentsVo">
+        SELECT children.*, c.id AS 'parentId', c.nick_name AS 'parentName'
+        FROM comments c
+                 JOIN comments children ON c.id = children.comment_id
+        WHERE children.article_id = #{articleId}
+    </select>
 </mapper>
