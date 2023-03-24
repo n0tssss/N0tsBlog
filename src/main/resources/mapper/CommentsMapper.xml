@@ -44,4 +44,15 @@
         </where>
         ORDER BY comments.id DESC
     </select>
+    <select id="getChildrenCommentByIds"
+            resultType="com.n0ts.blog.model.vo.comments.GetArticleCommentsVo">
+        SELECT children.*, c.id AS 'parentId', c.nick_name AS 'parentName'
+        FROM comments c
+        JOIN comments children ON c.id = children.comment_id
+        WHERE c.id IN (
+        <foreach collection="ids" item="id" separator=",">
+            #{id}
+        </foreach>
+        )
+    </select>
 </mapper>

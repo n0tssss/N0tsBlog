@@ -42,33 +42,12 @@ public class GetArticleCommentsVo {
     @ApiModelProperty("评论时间")
     private LocalDateTime createTime;
 
+    @ApiModelProperty("父级评论 ID")
+    private Integer parentId;
+
+    @ApiModelProperty("父级评论名称")
+    private String parentName;
+
     @ApiModelProperty("回复评论")
-    private List<children> children;
-
-    @Data
-    public static class children {
-        @ApiModelProperty("评论 ID")
-        private Integer id;
-
-        @ApiModelProperty("评论内容")
-        private String content;
-
-        @ApiModelProperty("访客名称")
-        private String nickName;
-
-        @ApiModelProperty("访客头像")
-        private String headImage;
-
-        @ApiModelProperty("访客邮箱")
-        private String email;
-
-        @ApiModelProperty("访客网站地址")
-        private String url;
-
-        @ApiModelProperty("访客设备信息")
-        private String agent;
-
-        @ApiModelProperty("评论时间")
-        private LocalDateTime createTime;
-    }
+    private List<GetArticleCommentsVo> children;
 }
