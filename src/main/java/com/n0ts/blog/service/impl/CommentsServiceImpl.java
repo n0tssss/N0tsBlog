@@ -33,10 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -84,13 +81,17 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
 
     /**
      * 递归获取子评论
+     *
      * @param parentId 父评论 ID
      * @return 子评论
      */
-    private List<GetArticleCommentsVo> getChildrenCommentByIds(Integer parentId) {
-        List<GetArticleCommentsVo> childrenComment = commentsMapper.getChildrenCommentByIds(Collections.singletonList(parentId));
-        for (GetArticleCommentsVo c : childrenComment) {
-            c.setChildren(getChildrenCommentByIds(c.getId()));
+    private List<GetArticleCommentsVo> getChildrenCommentByIds(Integer parentId, List<GetArticleCommentsVo> source) {
+        List<GetArticleCommentsVo> childrenComment = source.stream().filter(c -> c.getParentId().equals(parentId)).collect(Collectors.toList());
+
+        for (int i = 0; i < childrenComment.size(); i++) {
+            int finalI = i;
+            List<GetArticleCommentsVo> childrenCommentByIds = source.stream().filter(c -> c.getParentId().equals(childrenComment.get(finalI).getId())).collect(Collectors.toList());
+            childrenComment.addAll(childrenCommentByIds);
         }
         return childrenComment;
     }
@@ -139,8 +140,10 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
     public IPage<GetArticleCommentsVo> getArticleComments(GetArticleCommentsDto getArticleCommentsDto) {
         IPage<GetArticleCommentsVo> articleComments = commentsMapper.getArticleComments(getArticleCommentsDto.createPage(), getArticleCommentsDto);
         List<GetArticleCommentsVo> commentsIPageRecords = articleComments.getRecords();
+        List<GetArticleCommentsVo> source = commentsMapper.getChildrenCommentSource(getArticleCommentsDto.getArticleId());
+
         for (GetArticleCommentsVo commentsIPageRecord : commentsIPageRecords) {
-            commentsIPageRecord.setChildren(getChildrenCommentByIds(commentsIPageRecord.getId()));
+            commentsIPageRecord.setChildren(getChildrenCommentByIds(commentsIPageRecord.getId(), source));
         }
         return articleComments;
     }
