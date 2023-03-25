@@ -4,12 +4,13 @@ import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
-import java.io.Serializable;
-import java.time.LocalDateTime;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
 
 /**
  * <p>
@@ -36,6 +37,9 @@ public class Links implements Serializable {
     @ApiModelProperty("链接地址")
     private String url;
 
+    @ApiModelProperty("链接描述")
+    private String description;
+
     @ApiModelProperty("链接图片地址")
     private String image;
 
@@ -43,7 +47,7 @@ public class Links implements Serializable {
     private String target;
 
     @ApiModelProperty("是否隐藏")
-    private Integer visible;
+    private Boolean visible;
 
     @ApiModelProperty("创建时间")
     @TableField(fill = FieldFill.INSERT)

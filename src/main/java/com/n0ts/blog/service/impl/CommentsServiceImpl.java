@@ -57,7 +57,7 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
     private void newCommentNotice(Comments comments, Integer articleId) {
         Articles articles = articlesMapper.selectById(articleId);
         Users users = usersMapper.selectById(articles.getAuthor());
-        MailUtil.send(users.getEmail(), StrUtil.format("[{}] 新评论：《{}》", BlogConfigUtil.get("blog_name").getValue(), articles.getTitle()),
+        MailUtil.send(users.getEmail(), StrUtil.format("[{}] 新评论：《{}》", BlogConfigUtil.get("blogTitle").getValue(), articles.getTitle()),
                 StrUtil.format("您的文章《{}》有新评论\n评论者：{}（IP地址：{}）\n邮箱：{}\nURL：{}\n内容：\n{}\n\n查看：{}\n管理：{}",
                         articles.getTitle(),
                         comments.getNickName(),
