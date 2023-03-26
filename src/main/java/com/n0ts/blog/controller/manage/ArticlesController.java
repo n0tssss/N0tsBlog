@@ -10,6 +10,7 @@ import com.n0ts.blog.service.IArticlesService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
@@ -27,6 +28,7 @@ import java.util.List;
 @Api(tags = "文章")
 @RequestMapping("/api/manage/article")
 @RequiredArgsConstructor
+@Validated
 public class ArticlesController {
     private final IArticlesService articlesService;
 
