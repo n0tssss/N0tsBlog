@@ -20,7 +20,7 @@ import com.n0ts.blog.model.vo.comments.GetCommentListVo;
  */
 public interface ICommentsService extends IService<Comments> {
 
-    void add(AddCommentDto addCommentDto, String agent);
+    String add(AddCommentDto addCommentDto, String agent);
 
     IPage<GetArticleCommentsVo> getArticleComments(GetArticleCommentsDto getArticleCommentsDto);
 

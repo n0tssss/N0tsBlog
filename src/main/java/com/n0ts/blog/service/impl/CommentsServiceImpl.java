@@ -97,7 +97,7 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
     }
 
     @Override
-    public void add(AddCommentDto addCommentDto, String agent) {
+    public String add(AddCommentDto addCommentDto, String agent) {
         String ip = GuestUtil.getIp();
         Long increment = redisUtil.increment("comment-limit:" + ip, 1L, 3L);
         // 三分钟内大于十次评论
@@ -129,11 +129,17 @@ public class CommentsServiceImpl extends ServiceImpl<CommentsMapper, Comments> i
                 .eq(Comments::getEmail, addCommentDto.getEmail())
                 .eq(Comments::getExamine, true))) {
             comments.setExamine(true);
-        } else {
-            newCommentNotice(comments, addCommentDto.getArticleId());
         }
 
+        newCommentNotice(comments, addCommentDto.getArticleId());
+
         commentsMapper.insert(comments);
+
+        if (ObjectUtil.isNotEmpty(comments.getExamine()) && comments.getExamine()) {
+            return "评论成功";
+        }
+
+        return "评论成功，不过还在审核哦~";
     }
 
     @Override

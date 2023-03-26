@@ -1,7 +1,6 @@
 package com.n0ts.blog.controller.pc;
 
 import com.n0ts.blog.annotation.CloseAuthentication;
-import com.n0ts.blog.exception.CustomException;
 import com.n0ts.blog.model.ResponseResult;
 import com.n0ts.blog.model.dto.comment.AddCommentDto;
 import com.n0ts.blog.model.dto.comment.GetArticleCommentsDto;
@@ -35,8 +34,7 @@ public class PcCommentsController {
     @CloseAuthentication
     public ResponseResult add(@Valid @RequestBody AddCommentDto addCommentDto, @RequestHeader Map<String, String> heads) {
         ArticleUtil.checkArticlePassword(addCommentDto.getArticleId(), addCommentDto.getPassword());
-        commentsService.add(addCommentDto, heads.get("user-agent"));
-        return ResponseResult.OK();
+        return ResponseResult.OK(commentsService.add(addCommentDto, heads.get("user-agent")));
     }
 
     @GetMapping

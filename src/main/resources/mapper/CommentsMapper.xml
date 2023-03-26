@@ -7,6 +7,7 @@
         FROM comments
         WHERE article_id = #{dto.articleId}
           AND comment_id = 0
+          AND examine = 1
         ORDER BY id DESC
     </select>
     <select id="getList" resultType="com.n0ts.blog.model.vo.comments.GetCommentListVo">
@@ -60,5 +61,7 @@
         FROM comments c
                  JOIN comments children ON c.id = children.comment_id
         WHERE children.article_id = #{articleId}
+          AND c.examine = 1
+          AND children.examine = 1
     </select>
 </mapper>
