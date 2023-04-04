@@ -29,7 +29,7 @@ public class PcLinksController {
     private final ILinksService linksService;
 
     @GetMapping
-    @ApiOperation(value = "获取文章列表", response = GetLinksVo.class)
+    @ApiOperation(value = "获取链接列表", response = GetLinksVo.class)
     @CloseAuthentication
     public ResponseResult getList() {
         return ResponseResult.OK(linksService.list(new LambdaQueryWrapper<Links>().eq(Links::getVisible, false)));
