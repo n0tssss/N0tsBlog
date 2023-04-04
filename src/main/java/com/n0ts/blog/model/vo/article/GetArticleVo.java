@@ -24,6 +24,9 @@ public class GetArticleVo {
     @ApiModelProperty("文章标题")
     private String title;
 
+    @ApiModelProperty("文章简介")
+    private String introduction;
+
     @ApiModelProperty("文章内容")
     private String content;
 
