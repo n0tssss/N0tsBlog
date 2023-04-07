@@ -42,4 +42,11 @@ public class PcArticlesController {
     public ResponseResult getArticle(GetPcArticleDto getPcArticleDto) {
         return ResponseResult.OK(articlesService.getPcArticle(getPcArticleDto));
     }
+
+    @GetMapping("sitemap")
+    @CloseAuthentication
+    @ApiOperation("获取 sitemap")
+    public ResponseResult getSitemap() {
+        return ResponseResult.OK(articlesService.getSitemap());
+    }
 }

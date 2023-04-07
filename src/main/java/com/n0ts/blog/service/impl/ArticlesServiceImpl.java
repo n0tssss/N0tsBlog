@@ -1,6 +1,7 @@
 package com.n0ts.blog.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.HtmlUtil;
@@ -21,6 +22,7 @@ import com.n0ts.blog.model.entity.Configures;
 import com.n0ts.blog.model.vo.article.GetArticleListVo;
 import com.n0ts.blog.model.vo.article.GetArticleVo;
 import com.n0ts.blog.model.vo.article.GetPcArticleListVo;
+import com.n0ts.blog.model.vo.article.GetSitemapVo;
 import com.n0ts.blog.service.IArticleMidTagService;
 import com.n0ts.blog.service.IArticlesService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -236,6 +238,17 @@ public class ArticlesServiceImpl extends ServiceImpl<ArticlesMapper, Articles> i
             article.setIntroduction(introduction);
             articlesMapper.updateById(article);
         }
+    }
+
+    @Override
+    public List<GetSitemapVo> getSitemap() {
+        List<Articles> articles = articlesMapper.selectList(new LambdaQueryWrapper<Articles>().select(Articles::getId, Articles::getTitle, Articles::getPageName));
+        List<GetSitemapVo> getSitemapVos = new ArrayList<>();
+        articles.forEach(item -> {
+            String loc = StrUtil.isNotBlank(item.getPageName()) ? item.getPageName() : item.getId().toString() + ".html";
+            getSitemapVos.add(new GetSitemapVo(loc, item.getTitle()));
+        });
+        return getSitemapVos;
     }
 
     @Override
