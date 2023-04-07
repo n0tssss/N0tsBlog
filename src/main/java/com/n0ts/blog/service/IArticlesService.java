@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.n0ts.blog.model.vo.article.GetArticleListVo;
 import com.n0ts.blog.model.vo.article.GetArticleVo;
 import com.n0ts.blog.model.vo.article.GetPcArticleListVo;
+import com.n0ts.blog.model.vo.article.GetSitemapVo;
 
 import java.util.List;
 
@@ -38,4 +39,6 @@ public interface IArticlesService extends IService<Articles> {
     void delArticle(List<Integer> articleIds);
 
     void repairWordpressArticle();
+
+    List<GetSitemapVo> getSitemap();
 }
