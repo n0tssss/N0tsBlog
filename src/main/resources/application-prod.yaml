@@ -1,5 +1,10 @@
 # Spring
 spring:
+  datasource:
+    driver-class-name: com.p6spy.engine.spy.P6SpyDriver
+    url: jdbc:p6spy:mysql://localhost:3306/n0ts?useUnicode=true&serverTimezone=Asia/Shanghai&useSSL=false&allowMultiQueries=true&zeroDateTimeBehavior=convertToNull
+    username: n0ts
+    password: 5pyAn0ts54ixxhj=1
   # Redis
   redis:
     database: 0
