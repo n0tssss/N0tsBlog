@@ -1,0 +1,93 @@
+/* Original N0tsBlogWeb app.vue base layout (Element Plus CSS loaded by nuxt.config). */
+
+
+#blank {
+    height: 5%;
+}
+
+#main {
+    width: 1300px;
+    min-height: 95%;
+    border-radius: 30px;
+    background: var(--background-color-1);
+    margin: 0 auto;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 50px 100px -20px,
+        rgba(0, 0, 0, 0.3) 0px 30px 60px -30px;
+    opacity: 0;
+    margin-bottom: 100px;
+}
+
+.mainShow {
+    animation: mainShow 1s ease-in-out forwards;
+}
+
+@keyframes mainShow {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}
+
+#nuxtPage {
+    border-radius: 20px;
+    padding: 20px;
+    box-sizing: border-box;
+    background-color: var(--background-color-2);
+    margin: 25px 20px;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+
+    > div {
+        width: 100%;
+    }
+
+    > div:nth-child(1) {
+        min-width: 300px;
+        width: 300px;
+    }
+}
+
+@media screen and (max-width: 1350px) {
+    #main {
+        width: 90%;
+    }
+}
+
+@media screen and (max-width: 960px) {
+    #blank {
+        height: 3%;
+    }
+
+    #main {
+        width: 100%;
+    }
+
+    #nuxtPage {
+        flex-direction: column-reverse;
+        padding: 10px;
+        margin: 25px 5px;
+
+        #sidebar {
+            min-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+            padding: 30px 0;
+
+            > div {
+                margin-bottom: 30px;
+
+                &:hover {
+                    transform: scale(1) rotate(0) translateY(-5px);
+                }
+            }
+        }
+    }
+}
+
+/* The writing room is an independent editorial layout; keep its own scoped workspace styling. */
+.workspace .rail{grid-column:1;grid-row:1;width:auto;min-width:0;align-self:stretch}
+.workspace > main.content{grid-area:1/2}
+@media(max-width:780px){.workspace .rail{width:100%}.workspace > main.content{grid-area:auto}}

@@ -1,0 +1,4 @@
+{
+ "extends":"./.nuxt/tsconfig.server.json",
+ "compilerOptions": {"ignoreDeprecations":"6.0", "paths":{"utils/*":["./server/utils/*"],"utils": ["./server/utils/api"],"domain/*":["./server/domain/*"],"repositories/*":["./server/repositories/*"],"database/*":["./server/database/*"]}}
+}

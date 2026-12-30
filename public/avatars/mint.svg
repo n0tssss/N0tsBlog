@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <rect width="120" height="120" fill="#9dccbf"/>
+  <circle cx="98" cy="22" r="42" fill="#fff" opacity="0.16"/>
+  <text x="60" y="82" text-anchor="middle" font-size="52" font-weight="700" font-family="'Microsoft YaHei','PingFang SC',sans-serif" fill="#22564f">满</text>
+</svg>

@@ -1,0 +1,65 @@
+[
+  {
+    "page": "dashboard",
+    "railWidth": 224,
+    "mainLeft": 224,
+    "mainWidth": 1216,
+    "textLength": 870
+  },
+  {
+    "page": "articles",
+    "railWidth": 224,
+    "mainLeft": 224,
+    "mainWidth": 1216,
+    "textLength": 610
+  },
+  {
+    "page": "editor",
+    "railWidth": 224,
+    "mainLeft": 224,
+    "mainWidth": 1216,
+    "textLength": 514
+  },
+  {
+    "page": "comments",
+    "railWidth": 224,
+    "mainLeft": 224,
+    "mainWidth": 1216,
+    "textLength": 254
+  },
+  {
+    "page": "categories",
+    "railWidth": 224,
+    "mainLeft": 224,
+    "mainWidth": 1216,
+    "textLength": 340
+  },
+  {
+    "page": "links",
+    "railWidth": 224,
+    "mainLeft": 224,
+    "mainWidth": 1216,
+    "textLength": 344
+  },
+  {
+    "page": "menus",
+    "railWidth": 224,
+    "mainLeft": 224,
+    "mainWidth": 1216,
+    "textLength": 401
+  },
+  {
+    "page": "settings",
+    "railWidth": 224,
+    "mainLeft": 224,
+    "mainWidth": 1216,
+    "textLength": 438
+  },
+  {
+    "page": "profile",
+    "railWidth": 224,
+    "mainLeft": 224,
+    "mainWidth": 1216,
+    "textLength": 512
+  }
+]

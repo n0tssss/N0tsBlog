@@ -1,0 +1,39 @@
+#sideMenu {
+    position: fixed;
+    right: 5%;
+    bottom: 30%;
+    width: 50px;
+    height: 0;
+    font-size: 0.9rem;
+    > button {
+        background-color: var(--background-color-1);
+        border: 0;
+        height: 50px;
+        padding: 0;
+        border-radius: 10px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        position: relative;
+        box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px, rgba(0, 0, 0, 0.23) 0px 3px 6px;
+        color: var(--text-color);
+        &:hover { background-color: var(--theme-color); color: white; }
+        > span:first-child {
+            position: absolute;
+            left: -180%;
+            white-space: nowrap;
+            background-color: var(--theme-color);
+            padding: 5px 10px;
+            border-radius: 5px;
+            box-shadow: rgba(50, 50, 93, 0.25) 0px 13px 27px -5px, rgba(0, 0, 0, 0.3) 0px 8px 16px -8px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(10px);
+            color: white;
+            pointer-events: none;
+        }
+        &:hover > span:first-child, &:focus-visible > span:first-child { opacity: 1; visibility: visible; transform: translateX(0); }
+    }
+}

@@ -1,0 +1,163 @@
+{
+  "generatedAt": "2026-12-22T09:16:10.591Z",
+  "checks": [
+    "desktop homepage keeps original two-column waterfall geometry",
+    "scrolling hides the sticky header and reveals cards without gaps",
+    "header submenu opens on hover with original dropdown geometry and colours",
+    "article cards lift on hover by 10px like the original",
+    "theme switch restores original dark palette and persists after reload",
+    "mobile layout matches original stacked cards and interactive hamburger menu",
+    "category, search results and responsive article reader match original capture",
+    "mobile article typography and reader screenshots match original",
+    "comment reply and validation states render with original form styling",
+    "all nine writing-room pages have usable layouts and no public chrome leaking in",
+    "writing-room visual controls: filters, editor tabs and account forms are visible and clickable"
+  ],
+  "comparisons": [
+    {
+      "name": "home",
+      "width": 1440,
+      "height": 1000,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": true,
+      "maskedAvatars": 1
+    },
+    {
+      "name": "home-lower",
+      "width": 1440,
+      "height": 1000,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": true,
+      "maskedAvatars": 1
+    },
+    {
+      "name": "interaction-submenu",
+      "width": 1440,
+      "height": 1000,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": false,
+      "maskedAvatars": 1
+    },
+    {
+      "name": "interaction-card-hover",
+      "width": 1440,
+      "height": 1000,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": false,
+      "maskedAvatars": 1
+    },
+    {
+      "name": "interaction-dark",
+      "width": 1440,
+      "height": 1000,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": false,
+      "maskedAvatars": 1
+    },
+    {
+      "name": "home-mobile",
+      "width": 390,
+      "height": 844,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": true,
+      "maskedAvatars": 0
+    },
+    {
+      "name": "home-mobile-lower",
+      "width": 390,
+      "height": 844,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": true,
+      "maskedAvatars": 0
+    },
+    {
+      "name": "interaction-mobile-open",
+      "width": 390,
+      "height": 844,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": false,
+      "maskedAvatars": 0
+    },
+    {
+      "name": "category",
+      "width": 1440,
+      "height": 1000,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": true,
+      "maskedAvatars": 1
+    },
+    {
+      "name": "search",
+      "width": 1440,
+      "height": 1000,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": true,
+      "maskedAvatars": 1
+    },
+    {
+      "name": "article",
+      "width": 1440,
+      "height": 1000,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": true,
+      "maskedAvatars": 1
+    },
+    {
+      "name": "article-comments",
+      "width": 1440,
+      "height": 1000,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": true,
+      "maskedAvatars": 3
+    },
+    {
+      "name": "article-bottom",
+      "width": 1440,
+      "height": 1000,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": true,
+      "maskedAvatars": 2
+    },
+    {
+      "name": "article-mobile",
+      "width": 390,
+      "height": 844,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": true,
+      "maskedAvatars": 0
+    },
+    {
+      "name": "article-mobile-comments",
+      "width": 390,
+      "height": 844,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": true,
+      "maskedAvatars": 2
+    },
+    {
+      "name": "interaction-comment-reply",
+      "width": 1440,
+      "height": 1000,
+      "mismatchedPixels": 0,
+      "ratio": 0,
+      "maskedClock": true,
+      "maskedAvatars": 2
+    }
+  ],
+  "output": "D:\\project\\blog\\blog-app\\.data\\visual-output"
+}

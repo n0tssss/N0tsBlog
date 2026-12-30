@@ -1,0 +1,144 @@
+{
+  "runtime": "v22.23.4",
+  "requests": 400,
+  "concurrency": 20,
+  "coldStartupMs": null,
+  "latencyMs": {
+    "homeAndArchiveSSR": {
+      "requests": 60,
+      "failed": 0,
+      "p50": 460.279,
+      "p95": 591.333,
+      "p99": 604.236,
+      "max": 604.236
+    },
+    "configPublic": {
+      "requests": 400,
+      "failed": 0,
+      "p50": 16.752,
+      "p95": 24.649,
+      "p99": 30.268,
+      "max": 31.694
+    },
+    "articlePublic": {
+      "requests": 400,
+      "failed": 0,
+      "p50": 14.084,
+      "p95": 17.828,
+      "p99": 21.436,
+      "max": 22.641
+    },
+    "listPublic": {
+      "requests": 400,
+      "failed": 0,
+      "p50": 13.669,
+      "p95": 19.336,
+      "p99": 23.013,
+      "max": 24.421
+    },
+    "manageMemory": {
+      "requests": 80,
+      "failed": 0,
+      "p50": 17.861,
+      "p95": 34.754,
+      "p99": 35.648,
+      "max": 35.648
+    }
+  },
+  "memoryMb": {
+    "homeAndArchiveSSR": 116.7,
+    "configPublic": 93.9,
+    "articlePublic": 102.7,
+    "listPublic": 103,
+    "manageMemory": 104.1
+  },
+  "http": {
+    "publicHome": {
+      "status": 200,
+      "responseBytes": 379117,
+      "containsExpectedHtml": true,
+      "cacheControl": null,
+      "encoding": null
+    },
+    "article": {
+      "status": 200,
+      "responseBytes": 374505,
+      "containsExpectedHtml": true,
+      "cacheControl": null,
+      "encoding": null
+    },
+    "articleViews": {
+      "status": 200,
+      "responseBytes": 1609,
+      "containsExpectedHtml": true,
+      "cacheControl": "public, max-age=15, stale-while-revalidate=45",
+      "encoding": null
+    },
+    "articleCommentsCacheControl": {
+      "status": 200,
+      "responseBytes": 364,
+      "containsExpectedHtml": true,
+      "cacheControl": "no-store",
+      "encoding": null
+    },
+    "search": {
+      "status": 200,
+      "responseBytes": 1194,
+      "containsExpectedHtml": true,
+      "cacheControl": "public, max-age=10, stale-while-revalidate=25",
+      "encoding": null
+    },
+    "backup": {
+      "status": 200,
+      "encryptedBytes": 217524,
+      "noPlaintext": true
+    }
+  },
+  "sampleMemories": [
+    {
+      "label": "homeAndArchiveSSR",
+      "rss": 122318848,
+      "heapUsed": 35955936,
+      "heapTotal": 69525504,
+      "external": 23244670,
+      "arrayBuffers": 19415658
+    },
+    {
+      "label": "configPublic",
+      "rss": 98480128,
+      "heapUsed": 21044768,
+      "heapTotal": 44146688,
+      "external": 4256310,
+      "arrayBuffers": 427298
+    },
+    {
+      "label": "articlePublic",
+      "rss": 107638784,
+      "heapUsed": 27597864,
+      "heapTotal": 50962432,
+      "external": 4883303,
+      "arrayBuffers": 1054291
+    },
+    {
+      "label": "listPublic",
+      "rss": 108019712,
+      "heapUsed": 20643896,
+      "heapTotal": 50176000,
+      "external": 4590588,
+      "arrayBuffers": 761576
+    },
+    {
+      "label": "manageMemory",
+      "rss": 109154304,
+      "heapUsed": 17685184,
+      "heapTotal": 50176000,
+      "external": 4028228,
+      "arrayBuffers": 199216
+    }
+  ],
+  "dbWrites": {
+    "kind": "Single-process WAL SQLite, prepared statements; writings checkpoint not for production traffic",
+    "artifact": "perf.sqlite (discarded after measurement)"
+  },
+  "note": "Local loopback with NODE_ENV=production and synthetic fixture data. Keep-alive enabled by Node fetch; no TLS or remote network latency. The mixed homeAndArchiveSSR sample is not a pure homepage benchmark; RSS is sampled live, not a fixed bound."
+}

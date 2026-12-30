@@ -1,0 +1,6 @@
+<script setup lang="ts">
+import type {NuxtError} from '#app'
+const props=defineProps<{error:NuxtError}>()
+const route=useRoute()
+useHead({title:props.error.statusCode===404?'页面不存在':'暂时无法打开页面',meta:[{name:'robots',content:'noindex,follow'}]})
+</script><template><div class="public-error"><div><small>N0TS BLOG · {{error.statusCode||500}}</small><h1>{{error.statusCode===404?'页面已跑路':'暂时没有打开这一页'}}</h1><p>{{error.statusCode===404?'想读的文章或许换了方向。回首页，继续翻翻笔记。':'服务器暂时没能准备好内容，请稍后刷新重试。'}}</p><div class="errornav"><button @click="clearError({redirect:route.query.preview==='1'?'/manage/articles':'/'})">{{route.query.preview==='1'?'返回写作台':'返回首页'}}</button></div></div></div></template><style>.public-error{min-height:100vh;place-items:center;display:grid;background:#e8edf1;color:#21364d;font-family:system-ui,sans-serif;padding:30px}.public-error>div{background:white;border:1px solid #d7e1eb;padding:45px;border-radius:22px;max-width:540px;box-shadow:0 17px 45px #1c374016}.public-error small{color:#3a9c88;letter-spacing:2px;font-weight:600}.public-error h1{font-size:32px;margin:17px 0}.public-error p{font-size:15px;color:#677789;line-height:1.8}.public-error button{background:#167c70;border:0;color:white;padding:11px 20px;border-radius:7px;margin-right:9px;cursor:pointer}</style>

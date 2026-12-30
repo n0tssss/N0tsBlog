@@ -1,0 +1,116 @@
+
+#sidebar {
+    position: relative;
+    padding-right: 20px;
+    box-sizing: border-box;
+
+    > div {
+        width: 100%;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        background-color: var(--background-color-1);
+        box-shadow: 3px 3px 3px rgba(0, 0, 0, 0.2);
+
+        &:hover {
+            transform: scale(1.05) rotate(-1deg);
+            box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3);
+        }
+    }
+}
+
+#me {
+    position: relative;
+
+    img {
+        display: block;
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+
+        &:hover {
+            transform: scale(1.05);
+        }
+    }
+
+    .adminDescription {
+        background-color: var(--theme-color);
+        color: white;
+        padding: 30px 30px;
+        font-weight: 300;
+        position: relative;
+    }
+
+    .adminName {
+        position: absolute;
+        top: -20px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-weight: bold;
+        padding: 5px 0;
+        width: 80%;
+        text-align: center;
+        border-radius: 50px;
+        background-color: #1e2b45;
+    }
+}
+
+.tools {
+    color: var(--text-color);
+
+    .title {
+        padding: 15px 20px;
+        font-weight: bold;
+    }
+
+    .content {
+        padding: 0 25px 20px;
+
+        .search {
+            display: flex;
+            align-items: center;
+            margin-top: 20px;
+
+            input {
+                width: 100%;
+                border: none;
+                background-color: var(--background-color-1);
+                color: var(--text-color);
+
+                &:focus {
+                    outline: none;
+                }
+            }
+
+            .i-icon {
+                display: flex;
+                align-items: center;
+                margin-right: 5px;
+            }
+        }
+    }
+}
+
+#lovexhj {
+    max-width: 300px;
+    margin: 0 auto;
+
+    .lovexhjImg {
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+
+        img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+        }
+    }
+
+    .lovexhjTime {
+        margin-top: 5px;
+        font-size: 12px;
+        color: #999999;
+        text-align: center;
+    }
+}

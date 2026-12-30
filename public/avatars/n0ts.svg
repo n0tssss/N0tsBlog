@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" role="img" aria-label="N0ts 演示头像">
+  <defs>
+    <linearGradient id="avatar-bg" x1="0" y1="0" x2="300" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a6dcff"/>
+      <stop offset="0.48" stop-color="#5fb4f1"/>
+      <stop offset="1" stop-color="#3478a9"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="300" fill="url(#avatar-bg)"/>
+  <circle cx="250" cy="42" r="96" fill="#fff" opacity="0.11"/>
+  <circle cx="30" cy="274" r="116" fill="#123b60" opacity="0.15"/>
+  <circle cx="150" cy="150" r="108" fill="#fff" opacity="0.07"/>
+  <circle cx="150" cy="150" r="98" fill="#163858" opacity="0.12"/>
+  <path d="M100 206V104h26l56 68V104h26v102h-25l-57-69v69z" fill="#173a59" opacity="0.24"/>
+  <path d="M96 200V100h26l56 68V100h26v100h-25l-57-69v69z" fill="#fff"/>
+</svg>
