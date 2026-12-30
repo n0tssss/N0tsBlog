@@ -1,5 +1,5 @@
-// Real-browser verification of the public page stack: URL-backed deep links,
-// cached DOM/state, directional slide animations and per-entry scroll restoration.
+// Real-browser verification of public content switching: URL-backed deep links,
+// cached DOM/state, stationary card/chrome, inner article reveal and scroll restoration.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -18,15 +18,55 @@ let serverLog='';server.stderr.on('data',d=>serverLog+=d.toString())
 let browser;const passed=[];const pageErrors=[]
 async function check(name,fn){try{await fn();passed.push(name);console.log('PASS',name)}catch(e){console.error('FAIL',name,e.message);process.exitCode=1}}
 function wait(ms){return new Promise(r=>setTimeout(r,ms))}
-async function settled(page,pathname){await page.waitForFunction(expected=>location.pathname===expected&&document.querySelectorAll('.page-main>[id]').length===1&&!document.querySelector('.page-main>[id]').className.includes('stack-'),pathname,{timeout:6000});await page.waitForTimeout(80)}
+async function settled(page,pathname){
+ await page.waitForFunction(expected=>location.pathname===expected&&document.querySelectorAll('.page-main>[id]').length===1,pathname,{timeout:6000})
+ await page.waitForTimeout(380)
+}
 async function trace(page,duration,action){
- await page.evaluate(ms=>{window.__stackTrace=[];let start=performance.now();function tick(){let sc=document.querySelector('#__nuxt'),hr=document.querySelector('#header');window.__stackTrace.push({t:Math.round(performance.now()-start),outer:Math.round(sc.scrollTop),chrome:document.querySelector('.public-layer')?.dataset.chromeProbe??null,headerT:getComputedStyle(hr).transform,headerY:Math.round(hr.getBoundingClientRect().y),layers:[...document.querySelectorAll('.page-main>[id]')].map(el=>{let s=getComputedStyle(el),r=el.getBoundingClientRect();return{id:el.id,cl:el.className.split(' ').filter(x=>x.startsWith('stack-')).join(' '),pos:s.position,x:Math.round(r.x),y:Math.round(r.y),ty:s.transform==='none'?0:Math.round(new DOMMatrixReadOnly(s.transform).m42),home:el.querySelector('#articleList')?.dataset.keepProbe??null,input:el.querySelector('.tools.search input')?.value??null,title:el.querySelector('#title')?.textContent??null,category:el.querySelector('#articleList .searchText')?.textContent?.trim()??null}})});if(performance.now()-start<ms)requestAnimationFrame(tick)}requestAnimationFrame(tick)},duration)
- await action();await page.waitForTimeout(duration+120);return page.evaluate(()=>window.__stackTrace)
+ await page.evaluate(ms=>{
+  window.__contentTrace=[]
+  const start=performance.now()
+  const rect=el=>{if(!el)return null;const r=el.getBoundingClientRect();return{x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)}}
+  function snap(){
+   const sc=document.querySelector('#__nuxt'),hr=document.querySelector('#header'),main=document.querySelector('.page-main'),side=document.querySelector('#sidebar')
+   const roots=[...document.querySelectorAll('.page-main>[id]')]
+   const inner={}
+   for(const [key,selector] of [['title','#title'],['content','#content'],['lock','#lockPanel'],['comments','#comments']]){
+    const el=rootNode=>rootNode?.querySelector('#contentBox > '+selector)
+    const node=roots.length===1?el(roots[0]):null
+    if(node){const s=getComputedStyle(node);inner[key]={opacity:Number(s.opacity),name:s.animationName}}
+   }
+   window.__contentTrace.push({
+    t:Math.round(performance.now()-start),url:location.pathname,outer:Math.round(sc?.scrollTop??0),
+    chrome:document.querySelector('.public-layer')?.dataset.chromeProbe??null,
+    main:rect(main),sidebar:rect(side),headerRect:rect(hr),
+    roots:roots.map(el=>{const s=getComputedStyle(el),r=rect(el);return{id:el.id,cls:el.className,pos:s.position,transform:s.transform,opacity:s.opacity,x:r.x,y:r.y,w:r.w,h:r.h,home:el.querySelector('#articleList')?.dataset.keepProbe??null,title:el.querySelector('#title')?.textContent??null,profile:el.querySelector('#me .adminName')?.textContent??null,button:!!el.querySelector('.article-back'),overflowX:document.documentElement.scrollWidth>innerWidth}}),
+    inner
+   })
+   if(performance.now()-start<ms)requestAnimationFrame(snap)
+  }
+  requestAnimationFrame(snap)
+ },duration)
+ await action();await page.waitForTimeout(duration+120);return page.evaluate(()=>window.__contentTrace)
 }
 function near(a,b,tolerance=1){return Math.abs(a-b)<=tolerance}
-function inc(xs){return xs.every((v,i)=>i===0||v>=xs[i-1]-1)}
-function dec(xs){return xs.every((v,i)=>i===0||v<=xs[i-1]+1)}
-const distinct=xs=>new Set(xs).size
+function assertStationary(frames,{chrome='CHROME_A',excludeSide=false}={}){
+ assert.ok(frames.length>=6,'rAF trace must cover the transition window')
+ for(const f of frames){
+  assert.ok(f.roots.length<=1,'old and new pages must never stack as sliding overlays, got '+JSON.stringify(f.roots.map(r=>r.id)))
+  assert.equal(f.chrome,chrome,'the persistent public chrome must be the same DOM instance')
+  assert.deepEqual(f.main,excludeSide?f.main:{x:410,y:f.main.y,w:920,h:f.main.h},'content column must stay at its original desktop x/width')
+  assert.deepEqual(f.sidebar,{x:110,y:f.sidebar.y,w:300,h:f.sidebar.h},'sidebar must never be covered or moved')
+  for(const r of f.roots){
+   assert.ok(!/\bstack-(?:forward|back)\b/.test(r.cls),'legacy horizontal-stack transition class must never appear: '+r.cls)
+   assert.ok(['static','relative'].includes(r.pos),'routed root must stay in normal document flow, not absolute overlay: '+r.id+' '+r.pos)
+   assert.equal(r.transform,'none','routed root must not translate/slide: '+r.id+' '+r.transform)
+   assert.equal(r.opacity,'1','only inner article content may animate opacity, not the page root: '+r.id)
+   assert.equal(r.overflowX,false,'no horizontal page overflow')
+   if(r.id==='articleInfo'){assert.equal(r.x,410,'article card must remain in the content column');assert.equal(r.w,920,'article card must keep its desktop width');assert.equal(r.button,true)}
+  }
+ }
+}
 try{
  for(let i=0;;i++){try{if((await fetch(address+'/api/public/config')).ok)break}catch{}if(i>140||server.exitCode!==null)throw Error('Preview server did not start: '+serverLog.slice(-1400));await wait(100)}
  browser=await chromium.launch({executablePath:browserPath,headless:true,args:['--no-sandbox']})
@@ -35,60 +75,86 @@ try{
  await page.goto(address+'/',{waitUntil:'networkidle'});await page.waitForTimeout(900)
  await page.evaluate(()=>{document.querySelector('#__nuxt').scrollTop=179;document.querySelector('#articleList').dataset.keepProbe='HOME_A';document.querySelector('.public-layer').dataset.layerProbe='ROOT_A';document.querySelector('.public-layer').dataset.chromeProbe='CHROME_A';document.querySelector('#header').dataset.headerProbe='HEADER_A'})
  await page.locator('.tools.search input').fill('保留这段输入');await page.waitForTimeout(150)
- const savedHome=await page.evaluate(()=>({scroll:document.querySelector('#__nuxt').scrollTop,uuid:document.querySelector('#__articleList')?.dataset.keepProbe,token:(window.__navigationProbe=crypto.randomUUID())}))
+ const savedHome=await page.evaluate(()=>({scroll:document.querySelector('#__nuxt').scrollTop,uuid:document.querySelector('#articleList')?.dataset.keepProbe,token:(window.__navigationProbe=crypto.randomUUID())}))
  assert.equal(savedHome.scroll,179)
-await check('opening an article animates only articleInfo inside the persistent layout and updates the real URL without reload',async()=>{
-  const frames=await trace(page,2500,()=>page.evaluate(()=>document.querySelector('#articleList .articleLink').click()))
+ await check('opening an article replaces only the inner content in place; the card and sidebar never slide or overlay',async()=>{
+  const frames=await trace(page,850,()=>page.evaluate(()=>document.querySelector('#articleList .articleLink').click()))
   assert.equal(page.url(),address+'/1.html');assert.equal(await page.evaluate(()=>window.__navigationProbe),savedHome.token,'document must not reload');assert.match(await page.title(),/^把日常写成可被发现的内容 \| N0ts Blog/);assert.match(await page.locator('#title').innerText(),/把日常写成可被发现的内容/)
-  const both=frames.filter(f=>f.layers.length===2);assert.ok(both.length>=5,'slide transition must render old content and incoming articleInfo together')
-  for(const f of both){const old=f.layers.find(l=>l.home==='HOME_A'),incoming=f.layers.find(l=>l.title);assert.ok(old&&incoming,'old homepage DOM must remain alive underneath');assert.equal(old.id,'articleBody');assert.equal(incoming.id,'articleInfo');assert.equal(old.pos,'static');assert.equal(incoming.pos,'absolute');if(incoming.x>412){assert.ok(near(f.outer,179),'underlying homepage must stay at saved scroll while uncovered, got '+f.outer);assert.ok(near(old.y,16),'old homepage stays at original viewport offset '+old.y)}assert.equal(f.chrome,'CHROME_A','public chrome must be the same persistent layout node');assert.ok(near(incoming.y,195),'incoming articleInfo is anchored at its final top while sliding '+incoming.y)}
-  const done=frames.find(f=>f.t>0&&f.layers.length===1&&f.layers[0].id==='articleInfo'&&!f.layers[0].cl.includes('forward'));assert.ok(done,'animation ends in normal content flow');assert.ok(near(done.outer,0),'article opens at top after sheet fully lands')
-  await settled(page,'/1.html');assert.equal(await page.locator('.page-main>[id]').count(),1);assert.equal(await page.locator('.page-main>#articleInfo').count(),1);assert.equal(await page.locator('#articleInfo>.article-back').count(),1);assert.equal(await page.locator('.article-back').isVisible(),true);assert.match(await page.locator('.article-back').innerText(),/返回列表/);assert.equal(await page.evaluate(()=>({chrome:document.querySelector('.public-layer').dataset.chromeProbe,center:document.querySelector('.public-layer').dataset.layerProbe,header:document.querySelector('#header').dataset.headerProbe})).then(x=>x.chrome+'/'+x.center+'/'+x.header),'CHROME_A/ROOT_A/HEADER_A')
-  const xs=both.map(f=>f.layers.find(l=>l.title)?.x).filter(Number.isFinite);assert.ok(distinct(xs)>=4,'articleInfo must animate through multiple positions: '+JSON.stringify(xs));assert.ok(xs[0]>=1300,'articleInfo starts at right edge of content column '+JSON.stringify(xs));assert.ok(Math.min(...xs)<=420,'articleInfo approaches its final column x=410 '+JSON.stringify(xs.slice(-10)));assert.ok(dec(xs),'articleInfo moves right-to-left: '+JSON.stringify(xs));const resting=await page.locator('.page-main>#articleInfo').evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),pos:s.position,overflowX:document.documentElement.scrollWidth>innerWidth}});assert.deepEqual(resting,{x:410,y:195,width:920,pos:'relative',overflowX:false})
+  assertStationary(frames)
+  const articleFrames=frames.filter(f=>f.roots.some(r=>r.id==='articleInfo'))
+  const firstArticle=frames.findIndex(f=>f.roots.some(r=>r.id==='articleInfo'))
+  assert.ok(firstArticle>0,'trace starts on the homepage before the click')
+  assert.ok(articleFrames.length>=3,'the article card is already rendered at its final location while its inner content reveals')
+  assert.equal(frames.slice(firstArticle).some(f=>f.roots.some(r=>r.id==='articleBody')),false,'opening an article must not leave the homepage sliding underneath the new page')
+  // Only inner children of the stationary card animate. Title and body fade in
+  // place, so their computed opacity passes through intermediate values.
+  const titleOps=articleFrames.map(f=>f.inner.title?.opacity).filter(Number.isFinite),bodyOps=articleFrames.map(f=>f.inner.content?.opacity).filter(Number.isFinite)
+  assert.ok(titleOps.length>=3&&Math.min(...titleOps)<0.98,'article title should reveal inside the card: '+JSON.stringify(titleOps))
+  assert.ok(bodyOps.length>=3&&Math.min(...bodyOps)<0.98,'article body should reveal inside the card: '+JSON.stringify(bodyOps))
+  assert.ok(articleFrames.every(f=>(f.inner.title?.name??'').includes('article-inner-in')||f.t>300),'the inner title uses the local fade keyframe')
+  assert.ok(Math.max(...titleOps)>=0.999,'inner title finishes fully visible')
+  const settledCard=articleFrames.at(-1)
+  assert.ok(near(settledCard.outer,0),'the new article opens at the top of the document, got '+settledCard.outer)
+  await settled(page,'/1.html');assert.equal(await page.locator('.page-main>[id]').count(),1);assert.equal(await page.locator('.page-main>#articleInfo').count(),1);assert.equal(await page.locator('.page-main>#articleBody').count(),0);assert.equal(await page.locator('#articleInfo>.article-back').count(),1);assert.equal(await page.locator('.article-back').isVisible(),true);assert.match(await page.locator('.article-back').innerText(),/返回列表/)
+  assert.equal(await page.evaluate(()=>({chrome:document.querySelector('.public-layer').dataset.chromeProbe,center:document.querySelector('.public-layer').dataset.layerProbe,header:document.querySelector('#header').dataset.headerProbe})).then(x=>x.chrome+'/'+x.center+'/'+x.header),'CHROME_A/ROOT_A/HEADER_A')
+  const resting=await page.locator('.page-main>#articleInfo').evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return{x:Math.round(r.x),y:Math.round(r.y),width:Math.round(r.width),pos:s.position,transform:s.transform,opacity:s.opacity,overflowX:document.documentElement.scrollWidth>innerWidth,titleOpacity:getComputedStyle(el.querySelector('#contentBox > #title')).opacity,bodyOpacity:getComputedStyle(el.querySelector('#contentBox > #content')).opacity}})
+  assert.deepEqual(resting,{x:410,y:195,width:920,pos:'relative',transform:'none',opacity:'1',overflowX:false,titleOpacity:'1',bodyOpacity:'1'})
  })
  await page.evaluate(()=>{document.querySelector('#__nuxt').scrollTop=120});await page.waitForTimeout(200);assert.equal(await page.evaluate(()=>Math.round(document.querySelector('#__nuxt').scrollTop)),120)
- await check('Back slides only articleInfo out and restores cached homepage scroll, input and chrome',async()=>{
-  const frames=await trace(page,2500,()=>page.evaluate(()=>history.back()))
+ await check('Back updates content in place and restores cached homepage scroll, search input and the same persistent chrome',async()=>{
+  const frames=await trace(page,600,()=>page.evaluate(()=>history.back()))
   assert.equal(page.url(),address+'/');assert.match(await page.title(),/^N0ts Blog - 把思考留给时间$/);assert.match(await page.locator('#articleList .articleLink').first().innerText(),/把日常写成可被发现的内容/)
-  const both=frames.filter(f=>f.layers.length===2);assert.ok(both.length>=5,'back transition must show articleInfo leaving over restored articleBody')
-  for(const f of both){const leaving=f.layers.find(l=>l.title),home=f.layers.find(l=>l.home==='HOME_A');assert.ok(leaving&&home,'homepage is restored from stack underneath the article');assert.equal(leaving.id,'articleInfo');assert.equal(home.id,'articleBody');assert.equal(leaving.pos,'absolute');assert.equal(home.pos,'static');assert.equal(f.chrome,'CHROME_A');assert.ok(near(f.outer,179),'outer scroller already shows home saved position beneath exit sheet '+f.outer);assert.ok(near(leaving.ty,179-120,2),'outgoing article keeps its scrolled slice via local Y compensation '+leaving.ty);assert.ok(near(home.y,16),'homepage is already visible at original viewport offset '+home.y)}
+  assertStationary(frames)
+  assert.equal(frames.some(f=>f.roots.length===2),false,'Back must not render a sliding exit sheet over the list')
+  const firstHome=frames.findIndex(f=>f.roots.some(r=>r.id==='articleBody'))
+  assert.ok(firstHome>0,'trace starts on the article before browser Back')
+  assert.equal(frames.slice(firstHome).some(f=>f.roots.some(r=>r.id==='articleInfo')),false,'after navigation only homepage content remains')
   await settled(page,'/');assert.equal(await page.locator('.page-main>[id]').count(),1);assert.equal(await page.locator('#articleInfo').count(),0);assert.equal(await page.locator('.article-back').count(),0)
-  const restored=await page.evaluate(()=>({scroll:document.querySelector('#__nuxt').scrollTop,marker:document.querySelector('#articleList').dataset.keepProbe,root:document.querySelector('.public-layer').dataset.layerProbe,chrome:document.querySelector('.public-layer').dataset.chromeProbe,header:document.querySelector('#header').dataset.headerProbe,input:document.querySelector('.tools.search input').value,token:window.__navigationProbe}));assert.equal(restored.scroll,179);assert.equal(restored.marker,'HOME_A');assert.equal(restored.root,'ROOT_A');assert.equal(restored.chrome,'CHROME_A');assert.equal(restored.header,'HEADER_A');assert.equal(restored.input,'保留这段输入');assert.equal(restored.token,savedHome.token,'same cached page instance / document')
-  const xs=both.map(f=>f.layers.find(l=>l.title).x).filter(Number.isFinite);assert.ok(distinct(xs)>=4,'outgoing articleInfo must animate through multiple positions: '+JSON.stringify(xs));assert.ok(Math.min(...xs)<=425,'exit starts in its content column '+JSON.stringify(xs));assert.ok(Math.max(...xs)>=1250,'articleInfo almost entirely off right edge before removal '+JSON.stringify(xs.slice(-8)));assert.ok(inc(xs),'articleInfo moves left-to-right on Back: '+JSON.stringify(xs))
+  const restored=await page.evaluate(()=>({scroll:document.querySelector('#__nuxt').scrollTop,marker:document.querySelector('#articleList').dataset.keepProbe,root:document.querySelector('.public-layer').dataset.layerProbe,chrome:document.querySelector('.public-layer').dataset.chromeProbe,header:document.querySelector('#header').dataset.headerProbe,input:document.querySelector('.tools.search input').value,token:window.__navigationProbe}))
+  assert.equal(restored.scroll,179);assert.equal(restored.marker,'HOME_A');assert.equal(restored.root,'ROOT_A');assert.equal(restored.chrome,'CHROME_A');assert.equal(restored.header,'HEADER_A');assert.equal(restored.input,'保留这段输入');assert.equal(restored.token,savedHome.token,'same SPA document')
  })
- await check('browser Forward restores the cached article entry and Back via the visible return button restores the list',async()=>{
-  const frames=await trace(page,2500,()=>page.evaluate(()=>history.forward()));await settled(page,'/1.html');assert.equal(await page.locator('.page-main>[id]').count(),1);assert.match(await page.locator('#title').innerText(),/把日常写成可被发现的内容/)
-  const both=frames.filter(f=>f.layers.length===2);const incoming=both.flatMap(f=>f.layers.filter(l=>l.title));assert.ok(incoming.length>0&&both.some(f=>f.layers.some(l=>l.home==='HOME_A')),'Forward reuses cached home as content underneath articleInfo');assert.ok(incoming.some(l=>near(l.ty,179-120,2)),'Forward article entry is anchored to its saved scrolled slice while sliding');assert.equal(await page.evaluate(()=>document.querySelector('#__nuxt').scrollTop),120,'article history entry restores saved offset 120');assert.equal(await page.evaluate(()=>document.querySelector('.tools.search input').value),'保留这段输入','persistent chrome search input survives')
+ await check('Forward restores the cached article in place; the visible Back button in that stationary card returns to saved list scroll',async()=>{
+  const frames=await trace(page,750,()=>page.evaluate(()=>history.forward()));await settled(page,'/1.html')
+  assertStationary(frames)
+  assert.equal(await page.locator('.page-main>#articleInfo').count(),1);assert.match(await page.locator('#title').innerText(),/把日常写成可被发现的内容/)
+  assert.equal(await page.evaluate(()=>document.querySelector('#__nuxt').scrollTop),120,'article history entry restores saved offset 120');assert.equal(await page.evaluate(()=>document.querySelector('.tools.search input').value),'保留这段输入','persistent chrome search input survives')
   // Click the real in-article Back button, not browser history directly.
-  const back=await trace(page,2500,()=>page.evaluate(()=>document.querySelector('#articleInfo>.article-back').click()));await settled(page,'/');assert.ok(back.some(f=>f.layers.length===2&&f.layers.some(l=>l.id==='articleInfo'&&l.pos==='absolute')&&f.layers.some(l=>l.home==='HOME_A'&&l.pos==='static')));assert.equal(page.url(),address+'/');assert.equal(await page.evaluate(()=>document.querySelector('#__nuxt').scrollTop),179);assert.equal(await page.locator('.tools.search input').inputValue(),'保留这段输入');assert.equal(await page.locator('.public-layer').getAttribute('data-chrome-probe'),'CHROME_A')
+  const back=await trace(page,700,()=>page.evaluate(()=>document.querySelector('#articleInfo>.article-back').click()));await settled(page,'/')
+  assertStationary(back);assert.equal(page.url(),address+'/');assert.equal(await page.evaluate(()=>document.querySelector('#__nuxt').scrollTop),179);assert.equal(await page.locator('.tools.search input').inputValue(),'保留这段输入');assert.equal(await page.locator('.public-layer').getAttribute('data-chrome-probe'),'CHROME_A');assert.equal(await page.locator('.page-main>#articleBody').count(),1)
  })
- await check('multi-level page stack: home -> category -> article -> Back button -> Back preserves each cached content and persistent chrome',async()=>{
-  const group=page.locator('.menus > ul > li:nth-child(2)');await group.locator(':scope > p').hover();await page.waitForTimeout(250);const frames=await trace(page,2500,()=>page.evaluate(()=>document.querySelector('.menus .children a').click()));await settled(page,'/category/frontend');assert.match(await page.title(),/^分类页面 \| N0ts Blog/);assert.match(await page.locator('#articleList .searchText').innerText(),/分类一共有/);assert.ok(frames.some(f=>f.layers.length===2&&f.layers.some(l=>l.home==='HOME_A'&&l.id==='articleBody'&&l.pos==='static')&&f.layers.some(l=>l.category&&l.pos==='absolute')));assert.ok(frames.some(f=>f.t>0&&f.chrome==='CHROME_A'))
+ await check('multi-level history: home -> category -> article -> Back button -> Back preserves each cached content and scroll without sliding',async()=>{
+  const group=page.locator('.menus > ul > li:nth-child(2)');await group.locator(':scope > p').hover();await page.waitForTimeout(250)
+  const toCategory=await trace(page,700,()=>page.evaluate(()=>document.querySelector('.menus .children a').click()));await settled(page,'/category/frontend')
+  assert.match(await page.title(),/^分类页面 \| N0ts Blog/);assert.match(await page.locator('#articleList .searchText').innerText(),/分类一共有/);assertStationary(toCategory);assert.equal(toCategory.some(f=>f.roots.some(r=>r.id==='category')),true,'category content replaced homepage in place')
   await page.evaluate(()=>{document.querySelector('#articleList').dataset.catProbe='CAT_B';document.querySelector('#__nuxt').scrollTop=40});await page.waitForTimeout(180);const catScroll=await page.evaluate(()=>document.querySelector('#__nuxt').scrollTop);assert.ok(catScroll>=30&&catScroll<=50,'category saved scroll '+catScroll)
-  await trace(page,2500,()=>page.evaluate(()=>document.querySelector('#articleList .articleLink').click()));await settled(page,'/1.html');assert.equal(await page.evaluate(()=>document.querySelector('#__nuxt').scrollTop),0)
-  await trace(page,2500,()=>page.evaluate(()=>document.querySelector('#articleInfo>.article-back').click()));await settled(page,'/category/frontend');assert.equal(await page.locator('#articleList').getAttribute('data-cat-probe'),'CAT_B');assert.ok(near(await page.evaluate(()=>document.querySelector('#__nuxt').scrollTop),catScroll));assert.equal(await page.locator('#articleList .articleBox.waterfall').count(),1);assert.ok(await page.locator('#articleList .articleLink').count()>0)
-  await trace(page,2500,()=>page.evaluate(()=>history.back()));await settled(page,'/');const home=await page.evaluate(()=>({scroll:document.querySelector('#__nuxt').scrollTop,marker:document.querySelector('#articleList').dataset.keepProbe,chrome:document.querySelector('.public-layer').dataset.chromeProbe,header:document.querySelector('#header').dataset.headerProbe,input:document.querySelector('.tools.search input').value}));assert.equal(home.scroll,179);assert.equal(home.marker,'HOME_A');assert.equal(home.chrome,'CHROME_A');assert.equal(home.header,'HEADER_A');assert.equal(home.input,'保留这段输入')
+  const toArticle=await trace(page,700,()=>page.evaluate(()=>document.querySelector('#articleList .articleLink').click()));await settled(page,'/1.html');assertStationary(toArticle);assert.equal(await page.evaluate(()=>document.querySelector('#__nuxt').scrollTop),0)
+  const toBack=await trace(page,700,()=>page.evaluate(()=>document.querySelector('#articleInfo>.article-back').click()));await settled(page,'/category/frontend');assertStationary(toBack);assert.equal(await page.locator('#articleList').getAttribute('data-cat-probe'),'CAT_B');assert.ok(near(await page.evaluate(()=>document.querySelector('#__nuxt').scrollTop),catScroll));assert.equal(await page.locator('#articleList .articleBox.waterfall').count(),1);assert.ok(await page.locator('#articleList .articleLink').count()>0)
+  const homeBack=await trace(page,700,()=>page.evaluate(()=>history.back()));await settled(page,'/');assertStationary(homeBack);const home=await page.evaluate(()=>({scroll:document.querySelector('#__nuxt').scrollTop,marker:document.querySelector('#articleList').dataset.keepProbe,chrome:document.querySelector('.public-layer').dataset.chromeProbe,header:document.querySelector('#header').dataset.headerProbe,input:document.querySelector('.tools.search input').value}));assert.equal(home.scroll,179);assert.equal(home.marker,'HOME_A');assert.equal(home.chrome,'CHROME_A');assert.equal(home.header,'HEADER_A');assert.equal(home.input,'保留这段输入')
  })
  await context.close()
- await check('mobile: one-line card summaries, in-place articleInfo slide, persistent chrome and tappable Back control',async()=>{
+ await check('mobile: one-line summaries remain, and opening/returning switches content in place without horizontal motion or overflow',async()=>{
   const mobileContext=await browser.newContext({viewport:{width:390,height:844},locale:'zh-CN',timezoneId:'Asia/Shanghai'}),mobile=await mobileContext.newPage();mobile.on('pageerror',e=>pageErrors.push(e.message));await mobile.goto(address+'/',{waitUntil:'networkidle'});await mobile.waitForTimeout(750)
   const typography=await mobile.locator('#articleList .articleBox.articleRow .introduction').evaluateAll(nodes=>nodes.map(n=>{const s=getComputedStyle(n),r=n.getBoundingClientRect();return{textOverflow:s.textOverflow,whiteSpace:s.whiteSpace,overflow:s.overflow,height:r.height,truncated:n.scrollWidth>n.clientWidth}}).filter(x=>x.height>0));assert.ok(typography.length>=2,'initially visible mobile cards are measured: '+JSON.stringify(typography));for(const t of typography){assert.equal(t.textOverflow,'ellipsis');assert.equal(t.whiteSpace,'nowrap');assert.equal(t.overflow,'hidden');assert.ok(t.height>=20&&t.height<=25,'one line only: '+JSON.stringify(typography));assert.equal(t.truncated,true)}
   await mobile.evaluate(()=>{document.querySelector('#__nuxt').scrollTop=120;document.querySelector('#articleList').dataset.mobileHome='MOBILE_HOME';document.querySelector('#articleList').dataset.keepProbe='MOBILE_HOME';document.querySelector('.public-layer').dataset.chromeProbe='MOBILE_CHROME'})
-  const forward=await trace(mobile,2500,()=>mobile.evaluate(()=>document.querySelector('#articleList .articleBox.articleRow .articleLink').click()));await settled(mobile,'/1.html')
-  const both=forward.filter(f=>f.layers.length===2);assert.ok(both.length>=4);for(const f of both){const incoming=f.layers.find(l=>l.id==='articleInfo');assert.equal(f.chrome,'MOBILE_CHROME');if(incoming.x>17)assert.ok(near(f.outer,120),'mobile underlay stays at saved offset while uncovered '+f.outer);assert.equal(f.layers.length,2);assert.ok(f.layers.some(l=>l.id==='articleBody'&&l.home==='MOBILE_HOME'&&l.pos==='static'));assert.ok(incoming.pos==='absolute'&&incoming.y>=160)}
-  const xs=both.map(f=>f.layers.find(l=>l.id==='articleInfo').x).filter(Number.isFinite);assert.ok(distinct(xs)>=4&&xs[0]>=370&&Math.min(...xs)<=17&&dec(xs),'mobile articleInfo slides within its 360px content column: '+JSON.stringify(xs));assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth>innerWidth||document.querySelector('#__nuxt').scrollWidth>innerWidth),false,'no horizontal page overflow after article slide');assert.equal(await mobile.locator('#__nuxt').evaluate(el=>el.scrollTop),0)
+  const forward=await trace(mobile,850,()=>mobile.evaluate(()=>document.querySelector('#articleList .articleBox.articleRow .articleLink').click()));await settled(mobile,'/1.html')
+  assert.ok(forward.length>=6)
+  for(const f of forward){assert.equal(f.chrome,'MOBILE_CHROME');assert.ok(f.roots.length<=1,'mobile must never show two stacked route roots');assert.equal(f.main.x,15,'mobile content column stays at x15');assert.equal(f.main.w,360,'mobile content column keeps 360px width');for(const r of f.roots){assert.ok(!/\bstack-(?:forward|back)\b/.test(r.cls));assert.ok(['static','relative'].includes(r.pos));assert.equal(r.transform,'none');assert.equal(r.overflowX,false);if(r.id==='articleInfo'){assert.equal(r.x,15);assert.equal(r.w,360)}}}
+  const mArticle=forward.filter(f=>f.roots.some(r=>r.id==='articleInfo'));const mOps=mArticle.map(f=>f.inner.title?.opacity).filter(Number.isFinite);assert.ok(mOps.length>=3&&Math.min(...mOps)<0.98,'mobile reveals only the inner article content: '+JSON.stringify(mOps));assert.equal(await mobile.evaluate(()=>document.querySelector('#__nuxt').scrollTop),0);assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth>innerWidth||document.querySelector('#__nuxt').scrollWidth>innerWidth),false,'no horizontal overflow after in-place article change')
   const button=await mobile.locator('#articleInfo>.article-back').boundingBox();assert.ok(button&&button.x>=0&&button.x+button.width<=390&&button.height>=36,'mobile Back control fits viewport');assert.equal(await mobile.locator('#contentBox #title').evaluate(e=>getComputedStyle(e).paddingRight),'94px');assert.equal(await mobile.locator('#articleInfo').evaluate(e=>{const r=e.getBoundingClientRect();return Math.round(r.x)+'/'+Math.round(r.width)}),'15/360')
-  await mobile.evaluate(()=>document.querySelector('#__nuxt').scrollTop=100);await mobile.waitForTimeout(120);const back=await trace(mobile,2500,()=>mobile.evaluate(()=>document.querySelector('#articleInfo>.article-back').click()));await settled(mobile,'/');const backBoth=back.filter(f=>f.layers.length===2);assert.ok(backBoth.length>=4&&backBoth.every(f=>f.chrome==='MOBILE_CHROME'&&near(f.outer,120)&&f.layers.some(l=>l.id==='articleBody'&&l.home==='MOBILE_HOME')&&f.layers.some(l=>l.id==='articleInfo'&&l.pos==='absolute')));assert.equal(await mobile.evaluate(()=>Math.round(document.querySelector('#__nuxt').scrollTop)),120);assert.equal(await mobile.locator('#articleList').getAttribute('data-mobile-home'),'MOBILE_HOME');assert.equal(await mobile.locator('.public-layer').getAttribute('data-chrome-probe'),'MOBILE_CHROME');await mobileContext.close()
+  await mobile.evaluate(()=>document.querySelector('#__nuxt').scrollTop=100);await mobile.waitForTimeout(120)
+  const back=await trace(mobile,700,()=>mobile.evaluate(()=>document.querySelector('#articleInfo>.article-back').click()));await settled(mobile,'/')
+  for(const f of back){assert.equal(f.chrome,'MOBILE_CHROME');assert.ok(f.roots.length<=1);assert.equal(f.main.x,15);assert.equal(f.main.w,360);for(const r of f.roots){assert.ok(['static','relative'].includes(r.pos));assert.equal(r.transform,'none');assert.equal(r.overflowX,false)}}
+  assert.equal(await mobile.evaluate(()=>Math.round(document.querySelector('#__nuxt').scrollTop)),120);assert.equal(await mobile.locator('#articleList').getAttribute('data-mobile-home'),'MOBILE_HOME');assert.equal(await mobile.locator('.public-layer').getAttribute('data-chrome-probe'),'MOBILE_CHROME');await mobileContext.close()
  })
  await check('a copied article URL opens the real article from database on a cold visit with no SPA stack',async()=>{
-  const sharedUrl=address+'/1.html';const contextA=await browser.newContext({viewport:{width:1200,height:900}}),viewer=await contextA.newPage();pageErrors.push(...[]);viewer.on('pageerror',e=>pageErrors.push(e.message));const response=await viewer.goto(sharedUrl,{waitUntil:'networkidle'});assert.equal(response.status(),200);await viewer.waitForTimeout(800)
+  const sharedUrl=address+'/1.html';const contextA=await browser.newContext({viewport:{width:1200,height:900}}),viewer=await contextA.newPage();viewer.on('pageerror',e=>pageErrors.push(e.message));const response=await viewer.goto(sharedUrl,{waitUntil:'networkidle'});assert.equal(response.status(),200);await viewer.waitForTimeout(800)
   assert.equal(viewer.url(),sharedUrl);assert.equal(await viewer.locator('.page-main>[id]').count(),1);assert.equal(await viewer.locator('.page-main>#articleInfo').count(),1);assert.match(await viewer.title(),/^把日常写成可被发现的内容 \| N0ts Blog/);assert.match(await viewer.locator('#content').innerText(),/一篇文章，两种读者/);assert.match(await viewer.locator('#comments .list').innerText(),/小满[\s\S]*一起慢慢写/);assert.equal(await viewer.locator('#articleList').count(),0)
   // Open the same copied URL in a completely separate browser profile, like sending it to a friend.
   const contextB=await browser.newContext({viewport:{width:390,height:844}}),friend=await contextB.newPage();friend.on('pageerror',e=>pageErrors.push(e.message));const second=await friend.goto(sharedUrl,{waitUntil:'networkidle'});assert.equal(second.status(),200);assert.match(await friend.locator('#title').innerText(),/把日常写成可被发现的内容/);assert.match(await friend.locator('#content').innerText(),/从正文到摘要/);assert.match(await friend.locator('#comments .list').innerText(),/很有启发/);assert.equal(await friend.locator('#articleList').count(),0);assert.equal(await friend.locator('#header').isVisible(),true);const mobileBack=await friend.locator('.article-back').boundingBox();assert.ok(mobileBack&&mobileBack.x>=0&&mobileBack.x+mobileBack.width<=390&&mobileBack.height>=36,'mobile Back control stays inside the viewport');assert.equal(await friend.locator('#title').evaluate(e=>getComputedStyle(e).paddingRight),'94px','mobile title reserves room for the Back control')
   await contextA.close();await contextB.close()
  })
  await check('shared category/search links are server-rendered and back from direct article returns to list correctly',async()=>{
-  const contextC=await browser.newContext({viewport:{width:1440,height:1000}}),visitor=await contextC.newPage();visitor.on('pageerror',e=>pageErrors.push(e.message));await visitor.goto(address+'/category/frontend',{waitUntil:'networkidle'});assert.equal(await visitor.locator('.page-main>[id]').count(),1);assert.match(await visitor.locator('#articleList .searchText').innerText(),/前端.*分类一共有\s*1\s*篇文章/);await visitor.locator('#articleList .articleLink').first().click();await settled(visitor,'/1.html');assert.match(await visitor.locator('#title').innerText(),/把日常写成可被发现的内容/);await visitor.goBack();await settled(visitor,'/category/frontend');assert.match(await visitor.locator('#articleList .searchText').innerText(),/前端.*分类一共有\s*1\s*篇文章/);assert.equal(await visitor.locator('.page-main>#category').count(),1);await visitor.goto(address+'/search?s=%E7%A8%8B%E5%BA%8F',{waitUntil:'networkidle'});assert.match(await visitor.locator('#articleList .searchText').innerText(),/程序.*搜索结果共有/);await contextC.close()
+  const contextC=await browser.newContext({viewport:{width:1440,height:1000}}),visitor=await contextC.newPage();visitor.on('pageerror',e=>pageErrors.push(e.message));await visitor.goto(address+'/category/frontend',{waitUntil:'networkidle'});assert.equal(await visitor.locator('.page-main>[id]').count(),1);assert.match(await visitor.locator('#articleList .searchText').innerText(),/前端.*分类一共有\s*1\s*篇文章/);await visitor.locator('#articleList .articleLink').first().click();await settled(visitor,'/1.html');assert.match(await visitor.locator('#title').innerText(),/把日常写成可被发现的内容/);await visitor.goBack();await settled(visitor,'/category/frontend');assert.match(await visitor.locator('#articleList .searchText').innerText(),/前端.*分类一共有\s*1\s*篇/);assert.equal(await visitor.locator('.page-main>#category').count(),1);await visitor.goto(address+'/search?s=%E7%A8%8B%E5%BA%8F',{waitUntil:'networkidle'});assert.match(await visitor.locator('#articleList .searchText').innerText(),/程序.*搜索结果共有/);await contextC.close()
  })
  assert.deepEqual(pageErrors,[])
  console.log('Navigation & sharing checks:',passed.length,'passed')

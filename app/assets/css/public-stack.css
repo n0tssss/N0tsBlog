@@ -1,28 +1,26 @@
-/* Seamless public page stack.
-   The original chrome (header/sidebar/footer) is a persistent layout. Only
-   the routed content inside .page-main moves; when that content is an article
-   its root is #articleInfo, so the article sheet itself slides in/out. */
+/* In-place public content switching.
+   The original chrome (header/sidebar/footer) and the routed content column
+   stay stationary. There is intentionally no route-level horizontal sheet or
+   overlay: navigating replaces only the content inside .page-main. */
 .public-layer{display:flow-root}
 .public-layer #blank{height:5vh}
 .public-layer #main{min-height:95vh}
-.public-route-stage,.page-main{position:relative}
-/* The page column is a flex child. min-width:0 keeps it at the original 920px
-   even when a deliberately single-line (nowrap) summary has long content. */
+.page-main{position:relative}
+/* The content column is a flex child. Keeps the original 920px/360px widths
+   even with deliberately single-line (nowrap) summaries and on narrow screens. */
 .public-layer .page-main{min-width:0}
 @media(max-width:960px){.public-layer #blank{height:3vh}}
-/* Requested refinement of the original cards: summaries are a single line. */
+/* Article cards: summaries are always one line, clipped with an ellipsis. */
 #articleList .articleBox .articleLink .introduction{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:normal}
-/* Forward: old cached page stays underneath; the incoming page root becomes
-   a stage-local sheet above it. The -x-y custom property compensates for the
-   old document scroll until the sheet covers the content column. */
-.stack-forward-enter-active{position:absolute!important;top:0!important;left:0!important;width:100%;min-height:100%;z-index:20;box-sizing:border-box;background:var(--background-color-2);box-shadow:8px 0 24px rgba(20,35,55,.07);will-change:transform;transition:transform .42s cubic-bezier(.22,.8,.24,1)}
-.stack-forward-enter-from{transform:translate3d(100%,var(--stack-shift-y,0px),0)}
-.stack-forward-enter-to{transform:translate3d(0,var(--stack-shift-y,0px),0)}
-.stack-forward-leave-active{transition:opacity .42s linear;opacity:1;pointer-events:none}
-.stack-forward-leave-to{opacity:1}
-/* Back: the outgoing article root slides out within .page-main, revealing the
-   cached list underneath at its previous document scroll offset. */
-.stack-back-leave-active{position:absolute!important;top:0!important;left:0!important;width:100%;z-index:20;box-sizing:border-box;background:var(--background-color-2);box-shadow:8px 0 24px rgba(20,35,55,.07);pointer-events:none;transform:translateY(var(--stack-shift-y,0px));translate:0 0;transition:translate .4s cubic-bezier(.3,.72,.24,1)}
-.stack-back-leave-to{translate:100% 0}
-.stack-back-enter-active,.stack-back-enter-from,.stack-back-enter-to{position:static;transition:none;transform:none}
-@media (prefers-reduced-motion:reduce){.stack-forward-enter-active,.stack-back-leave-active{transition-duration:.01s}}
+/* Only the content INSIDE the stationary article card fades in when an article
+   opens. The articleInfo card, Back button, sidebar, header and footer never
+   translate or slide; no element overlays another column. */
+@keyframes article-inner-in{from{opacity:0}to{opacity:1}}
+.page-main>#articleInfo #contentBox>#title,
+.page-main>#articleInfo #contentBox>#content,
+.page-main>#articleInfo #contentBox>#lockPanel,
+.page-main>#articleInfo #contentBox>#comments{animation:article-inner-in .26s ease-out both}
+.page-main>#articleInfo #contentBox>#content,
+.page-main>#articleInfo #contentBox>#lockPanel{animation-delay:.035s}
+.page-main>#articleInfo #contentBox>#comments{animation-delay:.07s}
+@media (prefers-reduced-motion:reduce){.page-main>#articleInfo #contentBox>#title,.page-main>#articleInfo #contentBox>#content,.page-main>#articleInfo #contentBox>#lockPanel,.page-main>#articleInfo #contentBox>#comments{animation:none}}
