@@ -2,7 +2,7 @@
 
 将[原博客前端](https://github.com/n0tssss/N0tsBlogWeb)与[后端](https://github.com/n0tssss/N0tsBlog)合入一个可部署应用：Nuxt 4 负责 SSR/Vue/Nitro，`node:sqlite` 负责持久化，**运行时不需要 Java、MySQL 或 Redis**。原仓库不在此目录中，也未被覆盖。
 
-> 状态：可构建、已通过本地自动化及像素级视觉回归验收的独立 Nuxt 全栈应用及写作台。公开核心页面已按原 N0tsBlogWeb 的模板、样式和 Element Plus 中文语言配置还原。经你明确授权后，已从原 MySQL 库只读迁移真实业务数据到本机 `.data/blog.sqlite`，**本机 3100 端口现以生产模式运行真实库**。自动化测试仍使用临时 SQLite 与合成夹具，不会修改真实库；没有部署或推送，真实 SMTP 投递与公网 HTTPS 仍需按下方步骤验收。
+> 状态：可构建、已通过本地自动化及像素级视觉回归验收的独立 Nuxt 全栈应用及写作台。公开核心页面已按原 N0tsBlogWeb 的模板、样式和 Element Plus 中文语言配置还原。经你明确授权后，已从原 MySQL 库只读迁移真实业务数据到本地 `.data/blog.sqlite`；真实数据不进 Git，生产部署目录中的数据库与运行密钥也保持私有。自动化测试使用临时 SQLite 与合成夹具，不会修改真实库；真实 SMTP 投递、公网 HTTPS 证书与生产运行由部署环境（宝塔/反向代理）维护。
 
 ## 运行与首次初始化
 
@@ -11,6 +11,7 @@
 ```powershell
 npm ci
 npm run build
+# 将 .env.example 复制为 .env，按实际域名、代理与端口修改
 $env:NUXT_ADMIN_EMAIL='owner@example.com'
 $env:NUXT_ADMIN_PASSWORD='使用你自己的长随机密码'
 $env:NUXT_ADMIN_INITIALIZE='1'
@@ -18,6 +19,8 @@ npm start
 ```
 
 在空数据库首次启动时创建站长、一个默认分类和基础导航。密码至少 12 位；环境变量仅用于初始化，**初始化后去掉这三个变量**再启动。`/auth/verify` 用账号或邮箱登录，`/manage` 是统一管理入口。不要将 `.data`、管理员环境变量或恢复密钥提交到仓库。初始化不会创建虚构的线上文章。
+
+`npm start` 使用 Node 22 的 `--env-file-if-exists=.env` 自动读取生产工作目录的 `.env`；如果部署平台（例如宝塔）直接运行构建入口或使用 `node .output/server/index.mjs`，`.env` 不会被自动读取，需要把同样的变量配置到进程环境或启动命令中。进程环境优先于 `.env`；给出 `PORT`、`HOST`、`NUXT_SITE_URL` 等后无需在服务器重新构建，使用本地构建好的 `.output` 即可低内存运行。
 
 - 默认数据库：`.data/blog.sqlite`；可在运行环境设置 `NUXT_DATABASE_PATH` 指向外部绝对路径。
 - 默认首次启动自动在数据库目录生成 `runtime.secret` 作为加密与备份密钥。生产建议用 `NUXT_BACKUP_SECRET` 显式注入长随机值；恢复和阅读验证必须复用同一密钥。
